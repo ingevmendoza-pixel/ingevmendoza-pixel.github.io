@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grid forming vs grid following en red</title>
+<meta name="claude:search" content="Lámina técnica interactiva que compara inversores grid forming y grid following en una red eléctrica de 132 kV dibujada como diagrama unifilar. En cada línea viajan en carriles paralelos la potencia, la corriente y la tensión como senoides y la potencia inercial, en siete pasos con perturbación y arranque en negro. Incluye medidores, gráficos de frecuencia y potencia, tabla comparativa y referencias en formato IEEE.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1117);--soft:light-dark(#f5f7fa,#151b24);--ink:light-dark(#111827,#e8edf3);--mute:light-dark(#5b6675,#97a3b3);--rule:light-dark(#dfe4ea,#2a3340);--gfm:light-dark(#0e9580,#2fc9ad);--gfl:light-dark(#1f6be0,#5c9bff);--sync:light-dark(#46566c,#aab7c8);--ev:light-dark(#e8590c,#ff8c42);--dead:light-dark(#c9d0d9,#323c4a);--lit:light-dark(#f2b632,#ffd166);--v:light-dark(#e6a100,#ffc53d);--i:light-dark(#7048e8,#a48cff);--h:light-dark(#d6336c,#ff6b9d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3,figcaption,caption{font-family:"Source Serif 4",Georgia,serif}
+h1,h2,h3{line-height:1.12;margin:0;font-weight:700}
+a{color:var(--gfl)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ev);outline-offset:2px}
+.band{padding-inline:max(4vw,16px)}.wrap{max-width:1280px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding-block:32px 20px;border-bottom:1px solid var(--rule)}
+header h1{font-size:clamp(30px,4.2vw,46px)}
+header p{margin:10px 0 0;font-size:17px;color:var(--ink);max-width:70ch}
+header small{display:block;margin-top:8px;font-size:13px;color:var(--mute)}
+.k1{color:var(--gfl)}.k2{color:var(--gfm)}
+</style>
+<header class="band"><div class="wrap">
+  <h1>Grid forming y grid following en una red de 132 kV</h1>
+  <p>Cómo se comporta cada tipo de inversor, <b class="k1">grid following</b> y <b class="k2">grid forming</b>, en una red completa, seguido paso a paso: flujo de potencia, corriente, tensión e inercia en cada línea.</p>
+  <small>Basado en el carrusel “Grid Forming vs Grid Following” (Energía Explicada, E. Errante), con fuentes técnicas adicionales [2]–[12]. Simulación conceptual, sin escala.</small>
+</div></header>
+
+<style>
+.stepper{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;position:relative;padding-block:20px 18px}
+.stepper::before{content:'';position:absolute;left:22px;right:22px;top:41px;height:2px;background:var(--rule)}
+.stepper .bar{position:absolute;left:22px;top:41px;height:2px;background:var(--ink);transition:width .3s}
+.stepper button{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0 4px;min-height:44px;font-size:13px;color:var(--mute);text-align:center}
+.stepper b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--bg);border:2px solid var(--rule);font-weight:600;color:var(--mute)}
+.stepper .seen b{border-color:var(--ink);color:var(--ink)}
+.stepper [aria-current=true]{color:var(--ink);font-weight:600}
+.stepper [aria-current=true] b{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+@media(max-width:760px){.stepper{display:flex;overflow-x:auto;gap:4px}.stepper button{flex:none;width:92px}.stepper::before,.stepper .bar{display:none}}
+</style>
+<nav class="band" aria-label="Pasos"><div class="wrap stepper" id="stepper"><span class="bar" id="bar"></span></div></nav>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,65fr) minmax(0,35fr);gap:32px;align-items:stretch;padding-bottom:28px;border-bottom:1px solid var(--rule)}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}
+.tool{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding:8px 0 10px;border-bottom:1px solid var(--rule)}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.grp>span{font-size:13px;color:var(--mute);margin-right:2px}
+.tb{min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:7px}
+.tb svg{flex:none}
+.tb[aria-pressed=false]{color:var(--mute)}.tb[aria-pressed=false] svg{opacity:.35}
+.tb[aria-pressed=true]{border-color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.seg button{min-height:42px;padding:0 10px;border:0;background:var(--bg);font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.canvas{position:relative;aspect-ratio:16/9.8;min-height:300px}
+@media(max-width:600px){.canvas{aspect-ratio:1/1.08}}
+.canvas canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.canvas .clock{position:absolute;right:4px;bottom:4px;font-size:13px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 0;border-top:1px solid var(--rule);font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+figcaption{font-style:italic;font-size:15px;color:var(--mute);margin-top:4px}
+figcaption b{font-style:normal;color:var(--ink)}
+details{margin-top:12px;font-size:14px}
+.narrow{display:none;font-size:14px;color:var(--mute);margin:6px 0 0}@media(max-width:600px){.narrow{display:block}}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--rule)}
+th{font-weight:600}
+td.n,th.n{text-align:right}
+</style>
+<style>
+.side{display:flex;flex-direction:column;gap:14px;padding-top:8px}
+.kick{font-size:14px;color:var(--mute)}
+.side h2{font-size:clamp(24px,2.4vw,30px)}
+.side p{margin:0}
+.side h3{font-size:17px;margin-top:4px}
+.side ul{margin:0;padding-left:18px}.side li{margin:6px 0}
+sup a{text-decoration:none;font-size:12px;font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.ab{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);font-size:14px;font-weight:600}
+.ab.ev{background:var(--ev);border-color:var(--ev);color:#fff}
+.ab.mode{display:inline-flex;align-items:center;gap:8px}
+.ab.mode i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.nav{margin-top:auto;display:flex;justify-content:space-between;gap:8px;padding-top:14px;border-top:1px solid var(--rule)}
+.nav button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--bg);font-weight:600}
+.nav button.pr{background:var(--ink);color:var(--bg)}
+.nav button:disabled{opacity:.35;cursor:default}
+</style>
+<main class="band"><div class="wrap main">
+  <figure>
+    <div class="tool">
+      <div class="grp" id="layers"><span>Capas</span></div>
+      <div class="grp">
+        <button class="tb" id="play" aria-pressed="true">Pausa</button>
+        <div class="seg" id="speed" role="group" aria-label="Velocidad"><button data-s=".5" aria-pressed="false">0,5×</button><button data-s="1" aria-pressed="true">1×</button><button data-s="2" aria-pressed="false">2×</button></div>
+        <button class="tb" id="reset">Reiniciar</button>
+      </div>
+    </div>
+    <div class="canvas" id="cvw"><canvas id="cv" aria-label="Diagrama unifilar animado de la red"></canvas><div class="clock" id="clock">t = 0,0 s</div></div>
+    <div class="legend" id="legend"></div>
+    <figcaption id="cap1"><b>Fig. 1.</b> Diagrama unifilar de una red de 132 kV con generación convencional, solar, eólica y almacenamiento. Cada línea lleva carriles paralelos: potencia (puntos, color de la fuente), corriente (senoide violeta), tensión (senoide ámbar) y potencia inercial (flechas carmín). Las senoides avanzan en el sentido del flujo de energía; la corriente va levemente desfasada de la tensión. Representación conceptual.</figcaption>
+    <p class="narrow">En pantallas angostas los valores de cada línea están en la Tabla 1.</p>
+    <details id="tdet"><summary>Tabla 1. Valores instantáneos por línea</summary><div class="tw"><table><thead><tr><th>Línea</th><th class="n">P (MW)</th><th class="n">I (A)</th><th class="n">V (kV)</th><th class="n">P inercial (MW)</th></tr></thead><tbody id="tval"></tbody></table></div></details>
+  </figure>
+  <aside class="side" aria-live="polite">
+    <div class="kick" id="kick"></div>
+    <h2 id="stT"></h2>
+    <p id="stX"></p>
+    <h3>Puntos clave</h3>
+    <ul id="stP"></ul>
+    <div class="acts" id="acts"></div>
+    <div class="nav"><button id="prev">← Anterior</button><button id="next" class="pr">Siguiente →</button></div>
+  </aside>
+</div></main>
+
+<style>
+.inst{padding-block:24px;border-bottom:1px solid var(--rule)}
+.inst h2{font-size:24px;margin-bottom:14px}
+.meters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--ink)}
+@media(max-width:760px){.meters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.m{padding:12px 14px 12px 0;border-bottom:1px solid var(--rule)}
+.m span{display:block;font-size:13px;color:var(--mute)}
+.m b{font:600 clamp(22px,2.6vw,30px)/1.15 "Source Serif 4",Georgia,serif}
+.m small{font-size:13px;color:var(--mute)}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:22px}
+@media(max-width:760px){.charts{grid-template-columns:minmax(0,1fr)}}
+.ch{position:relative;height:230px}.ch canvas{position:absolute;inset:0;width:100%;height:100%}
+</style>
+<section class="band inst"><div class="wrap">
+  <h2>Instrumentación</h2>
+  <div class="meters">
+    <div class="m"><span>Frecuencia</span><b id="mF">50,00</b> <small>Hz</small></div>
+    <div class="m"><span>RoCoF</span><b id="mR">0,00</b> <small>Hz/s</small></div>
+    <div class="m"><span>Tensión en barra</span><b id="mV">132,0</b> <small>kV</small></div>
+    <div class="m"><span>Inercia</span><b id="mH">480</b> <small>MWs</small></div>
+    <div class="m"><span>Fortaleza (SCR)</span><b id="mS">—</b> <small id="mSl"></small></div>
+  </div>
+  <div class="charts">
+    <figure><div class="ch"><canvas id="c2"></canvas></div><figcaption><b>Fig. 2.</b> Frecuencia de la red, últimos 20 s.</figcaption></figure>
+    <figure><div class="ch"><canvas id="c3"></canvas></div><figcaption><b>Fig. 3.</b> Aporte adicional de potencia de los equipos GFM y GFL respecto de su punto de operación.</figcaption></figure>
+  </div>
+</div></section>
+
+<style>
+.cmp{padding-block:28px;border-bottom:1px solid var(--rule)}
+.cmp h2,.refs h2{font-size:24px;margin-bottom:12px}
+.cmp table{font-size:15px}
+.cmp th:nth-child(2){color:var(--gfl)}.cmp th:nth-child(3){color:var(--gfm)}
+.cmp thead th{border-bottom:2px solid var(--ink)}
+.cmp td:first-child{font-weight:600;width:22%}
+caption{text-align:left;font-style:italic;color:var(--mute);padding-bottom:8px}
+.refs{padding-block:28px 48px}
+.refs ol{margin:0;padding-left:2.6em;font-size:14px;color:var(--mute)}
+.refs li{margin:6px 0;padding-left:4px}
+.refs li::marker{content:'[' counter(list-item) ']  ';color:var(--ink)}
+.refs i{color:var(--ink)}
+</style>
+<section class="band cmp"><div class="wrap">
+  <h2>Comparación</h2>
+  <div class="tw"><table>
+    <caption>Tabla 2. Grid following y grid forming, aspecto por aspecto.</caption>
+    <thead><tr><th>Aspecto</th><th>Grid following</th><th>Grid forming</th></tr></thead>
+    <tbody>
+      <tr><td>Referencia</td><td>Sigue una referencia existente</td><td>Genera su propia referencia de tensión y frecuencia</td></tr>
+      <tr><td>Tipo de fuente</td><td>Fuente de corriente controlada</td><td>Fuente de tensión detrás de una impedancia</td></tr>
+      <tr><td>Sincronización</td><td>PLL que mide la tensión de la red</td><td>Interna (droop o máquina virtual), sin depender de un PLL</td></tr>
+      <tr><td>Red débil</td><td>Más sensible; riesgo de oscilaciones con SCR bajo</td><td>Refuerza la red; con SCR muy alto también tiene límites</td></tr>
+      <tr><td>Perturbación</td><td>Responde tras medir la variación</td><td>Responde al instante (inercia sintética)</td></tr>
+      <tr><td>Arranque en negro</td><td>No: necesita tensión presente</td><td>Sí, si está diseñado para esa función</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band refs"><div class="wrap">
+  <h2>Referencias</h2>
+  <ol id="refs"></ol>
+</div></section>
+
+<div id="pal" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SRC=[
+ ['Carrusel “Grid Forming vs Grid Following” (PDF adjunto)','Energía Explicada · Emanuel Errante',''],
+ ['Research Roadmap on Grid-Forming Inverters','NREL, 2020','https://www.nrel.gov/docs/fy21osti/73476.pdf'],
+ ['Overview of grid-following and grid-forming controllers (tabla comparativa)','IEEE Electrification, 2022','https://escholarship.org/content/qt13j5p663/qt13j5p663.pdf'],
+ ['Grid Forming Technology – white paper','NERC, 2021','https://www.nerc.com/comm/RSTC_Reliability_Guidelines/White_Paper_Grid_Forming_Technology.pdf'],
+ ['Grid strength and stability criteria for GFL/GFM inverters','MedPower 2024, Univ. of Southampton','https://eprints.soton.ac.uk/495949/1/MedPower2024_full_paper_2576.pdf'],
+ ['How many grid-forming converters do we need?','arXiv 2209.10465','https://arxiv.org/html/2209.10465v5'],
+ ['Grid-forming inverters stabilize grids with high renewables (caso Kauai)','EEPower','https://eepower.com/tech-insights/grid-forming-inverters-stabilize-grids-with-high-renewables/'],
+ ['Tesla big battery begins providing inertia grid services (Hornsdale)','pv magazine, 2022','https://www.pv-magazine.com/2022/07/27/tesla-big-battery-begins-providing-inertia-grid-services-at-scale-in-world-first-in-australia'],
+ ['Black Start with Inverter-Based Resources: Hardware Testing','INL / LLNL, 2023','https://inldigitallibrary.inl.gov/sites/sti/sti/Sort_64331.pdf'],
+ ['GFL vs GFM – ¿software o hardware?','NREL, 2024','https://nrel.gov/docs/fy24osti/90256.pdf'],
+ ['Black-start capability: parque eólico Dersalloch (69 MW) con grid forming','ScottishPower Renewables','https://www.scottishpowerrenewables.com/blackstart'],
+ ['Wind farm inertia forecasting (inercia virtual de aerogeneradores grid forming)','Wind Energy Science, 2026','https://wes.copernicus.org/articles/11/1399/2026/']
+];
+const R=(...n)=>`<sup>${n.map(i=>`<a href="#s${i}">[${i}]</a>`).join('')}</sup>`;
+
+const STEPS=[
+ {k:'Red clásica',t:'Una red clásica: la máquina marca el ritmo',
+  x:`La central térmica tiene un rotor de toneladas girando sincronizado con la red. Esa masa en giro es la referencia: fija la frecuencia (50 Hz en Argentina) y la energía sale de ella hacia la ciudad, la industria y el pueblo remoto.${R(1)}`,
+  p:[`El relojito junto a cada equipo muestra la fase de su onda. Acá hay una sola aguja: la de la máquina, que es la red.`,`Activá la capa Inercia: el anillo magenta es la energía cinética guardada en el rotor (en MWs), lista para entregarse si la frecuencia cae.`,`La inercia frena cualquier cambio de frecuencia sin que ningún control tenga que actuar.${R(1)}`]},
+ {k:'Llegan GFL',t:'Llegan solar y eólica con inversores grid following',
+  x:`Un inversor GFL controla la corriente que inyecta y sigue el ángulo de la tensión que ya existe, mediante un PLL.${R(3)} Mirá los relojes azules: la aguja llena busca a la punteada (la red), se engancha y recién entonces entrega potencia.`,
+  p:[`Detecta, se sincroniza, entrega: los tres pasos del carrusel.${R(1)}`,`Casi todos los inversores conectados hoy funcionan así.${R(3)}`,`Se comporta como una fuente de corriente: depende de otra fuente para sincronizarse.${R(10)}`]},
+ {k:'Red débil',t:'Se retiran centrales: la red se debilita',
+  x:`Al bajar la generación convencional caen la inercia y la potencia de cortocircuito. Con poca referencia, el PLL de un GFL al final de una línea larga persigue una tensión que él mismo mueve, y aparecen oscilaciones. El SCR mide esa fortaleza: IEEE 1204 llama débil a una red con SCR entre 2 y 3, y muy débil por debajo de 2.${R(5)}`,
+  p:[`Caso real, Kauai (Hawái), noviembre de 2021: tras la salida de un generador se propagó una oscilación de 18–20 Hz que dejó sin servicio a cerca del 3 % de los clientes. La causa fue el comportamiento del control, no la falta de potencia.${R(7)}`,`La animación la muestra en cámara lenta: fijate en el parque eólico y en las luces del pueblo. Con la capa Inercia vas a ver cómo se achica el anillo de la térmica.`,`Probá pasar el parque eólico a grid forming: la oscilación no llega a formarse.`]},
+ {k:'Entra GFM',t:'Entra una batería grid forming',
+  x:`El inversor GFM controla tensión y frecuencia en sus bornes, como una fuente de tensión, sin necesitar un PLL para existir.${R(2,3)} Ahora los GFL tienen una referencia firme a la cual engancharse y la oscilación se amortigua.`,
+  p:[`En Kauai se pasó un recurso de GFL a modo GFM y las oscilaciones se mitigaron.${R(7)}`,`Sumar GFM en lugar de GFL equivale, en estudios de estabilidad, a reforzar la red (subir el SCR generalizado).${R(6)}`,`La diferencia está mayormente en el software de control; algunos inversores ya pueden cambiar de modo.${R(10)}`,`No solo baterías: un parque eólico también puede ser grid forming. En Dersalloch (Escocia, 69 MW) se usó control de máquina síncrona virtual en los aerogeneradores.${R(11)} Su inercia sale de la energía cinética del rotor y depende del punto de operación y del viento.${R(12)}`]},
+ {k:'Perturbación',t:'Sale una central: ¿quién responde primero?',
+  x:`A los 2,5 s la térmica sale de servicio. El GFM entrega potencia en el mismo instante, porque su referencia interna siente el cambio como lo haría una máquina (inercia sintética). Los GFL primero tienen que medir la caída y responden según su programación y la reserva disponible.${R(1)} Cambiá el modo de la batería para comparar el valle de frecuencia.`,
+  p:[`Hornsdale (Australia, 150 MW): con su modo de máquina virtual aporta unos 2.000 MWs de inercia equivalente, servicio aprobado por AEMO en 2022.${R(8)}`,`Valores simulados para mostrar la forma de la respuesta; la real depende del diseño y los límites de cada equipo.${R(1)}`]},
+ {k:'Arranque en negro',t:'Apagón total y arranque en negro',
+  x:`Sin tensión en la red, un GFL no tiene nada que seguir: queda esperando. El GFM puede crear la tensión desde cero, energizar la subestación y tomar cargas por bloques. A medida que aparece la tensión, solar y eólica se enganchan y vuelven a inyectar.${R(1,2)}`,
+  p:[`Laboratorios nacionales de EE. UU. ya probaron en hardware recursos basados en inversores cumpliendo funciones de arranque en negro.${R(9)}`,`El parque eólico de Dersalloch, con grid forming, re-energizó una sección apagada de la red de transmisión.${R(11)}`,`Solo si el equipo está diseñado para esa función.${R(1)}`]},
+ {k:'Red completa',t:'La red completa: tecnologías complementarias',
+  x:`Conviven las tres: la máquina que queda, la batería GFM que sostiene la referencia y los GFL que aportan la mayor parte de la energía renovable. No es uno contra otro: el GFL rinde mejor en redes fuertes y el GFM ayuda donde la red es débil, aunque también puede perder sincronismo en redes muy rígidas.${R(5)}`,
+  p:[`Kauai, 2023: un disparo parecido, ya con controles GFM instalados, y la oscilación no se repitió.${R(7)}`,`Todavía no hay una definición única de GFM aceptada por toda la industria.${R(4)}`,`Acá el parque eólico arranca en grid forming: entrega inercia junto con la batería. Probá una perturbación con todas las capas encendidas.`]}
+];
+
+// ---------- geometry ----------
+const N={
+ term:{x:.11,y:.22,ty:'sync',lab:'Central térmica'},
+ sol:{x:.11,y:.60,ty:'gfl',lab:'Parque solar'},
+ bat:{x:.29,y:.79,ty:'gfm',lab:'Baterías'},
+ sub:{x:.37,y:.45,ty:'bus',lab:'Subestación'},
+ city:{x:.60,y:.17,ty:'load',lab:'Ciudad'},
+ ind:{x:.59,y:.80,ty:'load',lab:'Industria'},
+ rb:{x:.80,y:.50,ty:'bus',lab:'Nodo remoto'},
+ eol:{x:.92,y:.18,ty:'gfl',lab:'Parque eólico'},
+ vil:{x:.92,y:.84,ty:'load',lab:'Pueblo'}
+};
+const E=[['term','sub'],['sol','sub'],['bat','sub'],['sub','city'],['sub','ind'],['sub','rb'],['eol','rb'],['rb','vil']];
+const eph=E.map(()=>0),ephI=E.map(()=>0),ephH=E.map(()=>0);
+const EK={term:480,bat:300,eol:240};
+
+// ---------- state ----------
+let windGFM=false,lastStep=-1,step=0,t=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,gfmMode=true,dist=-1;
+let S={},hist=[],lastPush=-1,prevF=50,rocof=0,theta=0;
+const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+
+function resetStep(){
+  if(step!==lastStep){if(step===6)windGFM=true;lastStep=step;}
+  t=0;dist=step===4?2.5:-1;hist=[];lastPush=-1;prevF=50;
+  S={A:step===3?.6:0,errS:2.1,errE:-2.5,vS:0,vE:0,m:{df:0,fm:0,pgfl:0,agc:0,buf:[]}};
+  renderStep();
+}
+
+// model for disturbance
+function modelStep(dt,gfm,wg){
+  const m=S.m,H0=3,Hv=(gfm?5:0)+(wg?3:0),Kd=(gfm?18:0)+(wg?10:0),Kg=12,Tg=.8,Tm=.25,del=.35,D=1.5,Ki=.025,cap=.12;
+  const trip=(dist>=0&&t>=dist)?.15:0;
+  m.buf.push(m.df);if(m.buf.length>400)m.buf.shift();
+  const k=Math.round(del/dt),dl=m.buf.length>k?m.buf[m.buf.length-1-k]:0;
+  m.fm+=dt*(dl-m.fm)/Tm;
+  const tg=Math.max(-cap,Math.min(cap,-Kg*m.fm));m.pgfl+=dt*(tg-m.pgfl)/Tg;
+  const Pk=-Kd*m.df,imb=-trip+m.pgfl+Pk+m.agc-D*m.df,dfd=imb/(2*(H0+Hv));
+  m.pb=gfm?-18*m.df-10*dfd+m.agc*.4:0;m.pw=wg?-10*m.df-6*dfd+m.agc*.2:0;m.dfd=dfd;
+  m.df+=dt*dfd;m.agc+=dt*(-Ki*m.df*10);
+}
+
+// PLL lock dynamics (damped)
+function pll(dt,key,vk,z,w){S[vk]+=dt*(-2*z*w*S[vk]-w*w*S[key]);S[key]+=dt*S[vk];}
+
+// ---------- compute the frame ----------
+function frame(dt){
+  const F={on:{},err:{},P:{},en:{},tag:{},f:50,scr:null,osc:0,shake:0,tripped:false,dark:false};
+  const L={city:.45,ind:.35,vil:.10};
+  Object.keys(N).forEach(k=>{F.on[k]=1;F.en[k]=1;F.err[k]=0;});
+  F.on.sol=F.on.eol=F.on.bat=0;F.tag.term='referencia (inercia)';
+  let Ps=0,Pe=0,Pb=0,termCap=1;
+  const wg=windGFM&&step>=2;F.wg=wg;
+
+  if(step===0){}
+  if(step===1){
+    F.on.sol=F.on.eol=1;
+    pll(dt,'errS','vS',.55,3.2);if(t>1.2)pll(dt,'errE','vE',.55,3.2);
+    F.err.sol=S.errS;F.err.eol=t>1.2?S.errE:S.errE;
+    const lk=(e,tt)=>Math.abs(e)<.06&&t>tt;
+    Ps=lk(S.errS,1)?.30*sm((t-2.2)/1.5):0;Pe=lk(S.errE,2.2)?.35*sm((t-3.6)/1.5):0;
+    F.tag.sol=Ps>0?'PLL enganchado':'buscando la fase';F.tag.eol=t<1.2?'esperando':Pe>0?'PLL enganchado':'buscando la fase';
+    F.scr=6.8;
+  }
+  if(step>=2&&step!==5){F.on.sol=F.on.eol=1;Ps=.30;Pe=.35;F.tag.sol=F.tag.eol='PLL enganchado';}
+  if(step===2){
+    termCap=1-.72*sm(t/3.5);
+    if(t>3.8&&!wg)S.A+=dt*(1.1*Math.max(S.A,.06)*(1-S.A/.6));
+    if(wg)S.A+=dt*(-.9*S.A);
+    F.scr=.8+6*termCap+(wg?1.8:0);F.tag.term=termCap<.5?'potencia reducida':'reduciendo';
+  }
+  if(step===3){
+    F.on.bat=sm((t-.4)/.8);Pb=.10*F.on.bat;termCap=.28;
+    if(t>1.4||wg)S.A+=dt*(-.55*S.A);
+    F.scr=.8+6*termCap+2.4*F.on.bat+(wg?1.8:0);F.tag.bat='forma la tensión';F.tag.term='potencia reducida';
+  }
+  if(step===2||step===3){
+    F.osc=S.A;const s=Math.sin(t*2*Math.PI*.9);
+    F.err.eol=S.A*s;F.err.sol=.4*S.A*Math.sin(t*2*Math.PI*.9+.8);
+    Pe=.35*(1+1.4*S.A*s);Ps=.30*(1+.4*S.A*Math.sin(t*2*Math.PI*.9+.8));
+    F.f=50+.09*S.A*Math.sin(t*2*Math.PI*.9+1.6);
+    if(S.A>.15)F.tag.eol='oscilando';
+    if(S.A>.08&&step===3)F.tag.eol='amortiguando';
+    if(wg){F.err.eol=0;F.tag.eol='forma la tensión';}
+  }
+  if(step===4||step===6){
+    const gfm=step===6?true:gfmMode;
+    for(let i=0;i<Math.round(dt/.004);i++)modelStep(.004,gfm,wg);
+    const m=S.m;F.f=50*(1+m.df);
+    F.on.bat=1;termCap=.28;
+    F.tripped=dist>=0&&t>=dist;
+    const gs=wg?(gfm?1:.5):(gfm?.5:.33);
+    Pb=.10+(gfm?m.pb:m.pgfl*gs);Ps=.30+m.pgfl*gs;Pe=.35+(wg?m.pw:m.pgfl*gs);
+    F.tag.bat=gfm?'forma la tensión':'modo grid following';F.gfmBat=gfm;
+    F.tag.term=F.tripped?'fuera de servicio':'potencia reducida';
+    const sc=(1+1.5*m.df);L.city*=sc;L.ind*=sc;L.vil*=sc;
+    F.scr=(F.tripped?.8:.8+6*termCap)+(gfm?2.4:0)+(wg?1.8:0);
+    if(F.tripped&&!gfm&&m.pgfl<.02)F.tag.sol=F.tag.eol='midiendo la caída';
+    else if(F.tripped&&m.pgfl>.02)F.tag.sol=F.tag.eol='aporta reserva';
+    if(wg)F.tag.eol='forma la tensión';
+    F.pg=(m.pb||0)+(m.pw||0);F.pl=m.pgfl*gs*((gfm?0:1)+1+(wg?0:1));F.dfd=m.dfd||0;
+  }
+  if(step===5){
+    const ev={bat:1.5,sub:2.6,city:3.6,ind:7,rb:8.6,vil:9.6};
+    F.dark=t<1.5;
+    Object.keys(N).forEach(k=>F.en[k]=0);
+    F.on.term=0;F.tag.term='fuera de servicio';
+    F.on.bat=t>=ev.bat?1:.35;F.en.bat=t>=ev.bat?1:0;F.tag.bat=t<ev.bat?'lista para arrancar':'forma la tensión';
+    ['sub','city','ind','rb','vil'].forEach(k=>F.en[k]=t>=ev[k]?1:0);
+    F.on.sol=1;F.on.eol=1;
+    if(t>=4.6)pll(dt,'errS','vS',.6,3.4);if(t>=10.4)pll(dt,'errE','vE',.6,wg?7:3.4);
+    F.err.sol=S.errS;F.err.eol=S.errE;
+    F.en.sol=t>=ev.sub?1:0;F.en.eol=t>=ev.rb?1:0;
+    Ps=(t>6.2&&Math.abs(S.errS)<.06)?.30*sm((t-6.2)/1.5):0;
+    Pe=(t>11.8&&Math.abs(S.errE)<.06)?.35*sm((t-11.8)/1.5):0;
+    F.tag.sol=t<4.6?'sin tensión: espera':Ps>0?'PLL enganchado':'buscando la fase';
+    F.tag.eol=t<10.4?'sin tensión: espera':wg?(Pe>0?'forma la tensión':'sincronizando'):Pe>0?'PLL enganchado':'buscando la fase';
+    L.city*=F.en.city;L.ind*=F.en.ind;L.vil*=F.en.vil;
+    const bump=(te,a)=>{const u=t-te;return u>0?a*u/.35*Math.exp(1-u/.35):0};
+    F.f=t<ev.bat?NaN:50-bump(ev.city,.32)-bump(ev.ind,.26)-bump(ev.vil,.1)+bump(6.2,.05)*.6+bump(11.8,.05)*.6;
+    Pb=Math.max(0,L.city+L.ind+L.vil-Ps-Pe);
+    F.scr=t<ev.bat?null:2.4+.8*(Ps>0)+.4*(Pe>0);
+  }
+  if(step===6){F.tag.sol=F.tag.sol||'PLL enganchado';}
+
+  const Lt=L.city+L.ind+L.vil;
+  let Pt=0;
+  if(step<=3)Pt=Math.max(.05,Lt-Ps-Pe-Pb);
+  else if((step===4||step===6)&&!F.tripped)Pt=.15;
+  if(F.tripped)F.on.term=.25;
+  F.P={term:Pt,sol:Ps*F.on.sol,eol:Pe*F.on.eol,bat:Pb};
+  F.L=L;
+  F.flow=[F.P.term,F.P.sol,F.P.bat,L.city,L.ind,L.vil-F.P.eol,F.P.eol,L.vil];
+  // energized edges
+  F.live=E.map(([a,b],i)=>step===5?(F.en[a]&&F.en[b]?1:0):1);
+  if(step===5){F.live[1]=F.en.sub?1:0;F.live[6]=F.en.rb?1:0;F.live[0]=0;}
+  if(step!==5)[['term',0],['sol',1],['bat',2],['eol',6]].forEach(([k,i])=>{if(F.on[k]<.05)F.live[i]=0;});
+  if(F.tripped)F.live[0]=0;
+  if(F.pg===undefined){F.pg=0;F.pl=0;}
+  // ---- tensiones (pu) ----
+  let Vs=1;const gf=step===6?true:gfmMode;
+  if(step===2)Vs=1-.035*(1-termCap);
+  if(step===3)Vs=.975+.025*F.on.bat;
+  if(step===4||step===6){Vs=gf?.999:.995;if(F.tripped){const u=t-dist;Vs-=(gf?.006:.035)*Math.exp(-u/(gf?.6:2.5));}}
+  const osc=(step===2||step===3)?.05*S.A*Math.sin(t*2*Math.PI*.9+.3):0;
+  const Vr=Vs-.12*(L.vil-F.P.eol)+osc;
+  const V={sub:Vs,bat:Vs,sol:Vs+.005,term:Vs+.01,city:Vs-.015,ind:Vs-.012,rb:Vr,eol:Vr+.01,vil:Vr-.02};
+  if(F.tripped)V.term=0;
+  if(step===5){const te={bat:1.5,sub:2.6,sol:2.6,city:3.6,ind:7,rb:8.6,eol:8.6,vil:9.6};
+    Object.keys(V).forEach(k=>V[k]=k==='term'?0:V[k]*sm((t-te[k])/.8));}
+  F.V=V;
+  F.I=E.map(([a,b],i)=>{const v=(V[a]+V[b])/2;return v<.05||!F.live[i]?0:Math.abs(F.flow[i])*1e5/(1.732*132*v);});
+  // ---- inercia (MWs) y potencia inercial (MW) ----
+  const bg=F.gfmBat!==false;
+  const Ek={term:F.on.term>.5&&!F.tripped&&step!==5?EK.term*termCap:0,
+    bat:F.on.bat>.5&&F.en.bat&&bg?EK.bat:0,
+    eol:wg&&F.en.eol&&(step!==5||F.P.eol>0)?EK.eol:0};
+  F.Ek=Ek;F.EkT=Ek.term+Ek.bat+Ek.eol;
+  const dfd=F.dfd!==undefined?F.dfd:(isNaN(rocof)?0:rocof/50);
+  const Pin={term:-2*Ek.term*dfd,bat:-2*Ek.bat*dfd,eol:-2*Ek.eol*dfd};
+  const PinT=Pin.term+Pin.bat+Pin.eol;
+  F.Hf=[Pin.term,0,Pin.bat,PinT*.5,PinT*.39,PinT*.11-Pin.eol,Pin.eol,PinT*.11];
+  return F;
+}
+
+
+// ================= references (IEEE) =================
+const REFS=[
+ ['E. Errante, ','“Grid Forming vs Grid Following,”',' Energía Explicada, carrusel de 8 láminas (PDF provisto).',''],
+ ['Y. Lin, J. H. Eto, B. B. Johnson et al., ','“Research Roadmap on Grid-Forming Inverters,”',' NREL, Golden, CO, USA, 2020.','https://www.nrel.gov/docs/fy21osti/73476.pdf'],
+ ['','“Overview of grid-following and grid-forming controllers for inverter-based generation,”',' IEEE Electrification Magazine, mar. 2022.','https://escholarship.org/content/qt13j5p663/qt13j5p663.pdf'],
+ ['NERC, ','“Grid Forming Technology: Bulk Power System Reliability Considerations,”',' white paper, dic. 2021.','https://www.nerc.com/comm/RSTC_Reliability_Guidelines/White_Paper_Grid_Forming_Technology.pdf'],
+ ['Univ. of Southampton, ','artículo sobre fortaleza de red y criterios de estabilidad de inversores GFL/GFM,',' MedPower 2024.','https://eprints.soton.ac.uk/495949/1/MedPower2024_full_paper_2576.pdf'],
+ ['','“How Many Grid-Forming Converters Do We Need? A Perspective From Small Signal Stability and Power Grid Strength,”',' arXiv:2209.10465.','https://arxiv.org/html/2209.10465v5'],
+ ['EEPower, ','“Grid-Forming Inverters Stabilize Grids With High Renewables”',' (caso Kauai).','https://eepower.com/tech-insights/grid-forming-inverters-stabilize-grids-with-high-renewables/'],
+ ['pv magazine, ','“Tesla big battery begins providing inertia grid services at scale in world first in Australia,”',' jul. 2022.','https://www.pv-magazine.com/2022/07/27/tesla-big-battery-begins-providing-inertia-grid-services-at-scale-in-world-first-in-australia'],
+ ['H. Burroughs, C. Klauber, C.-C. Sun, ','“Black Start with Inverter-Based Resources: Hardware Testing,”',' INL/CON-22-70116, jul. 2023.','https://inldigitallibrary.inl.gov/sites/sti/sti/Sort_64331.pdf'],
+ ['NREL, ','“Grid Following (GFL) vs. Grid Forming (GFM),”',' presentación, 2024.','https://nrel.gov/docs/fy24osti/90256.pdf'],
+ ['ScottishPower Renewables, ','“Black-Start Capability – A Global first,”',' parque eólico Dersalloch, 69 MW.','https://www.scottishpowerrenewables.com/blackstart'],
+ ['A. Thommessen, A. Anand, C. L. Bottasso, C. M. Hackl, ','“Wind farm inertia forecasting accounting for wake losses, turbine-level control strategies, and operational constraints,”',' Wind Energy Science, vol. 11, 2026.','https://wes.copernicus.org/articles/11/1399/2026/']
+];
+$('refs').innerHTML=REFS.map((r,i)=>`<li id="s${i+1}">${r[0]}<i>${r[1]}</i>${r[2]}${r[3]?` <a href="${r[3]}" target="_blank" rel="noopener">Enlace</a>`:''}</li>`).join('');
+
+// ================= palette =================
+const PK=['ink','mute','rule','gfm','gfl','sync','ev','dead','lit','soft','bg','v','i','h'];
+$('pal').innerHTML=PK.map(k=>`<i style="color:var(--${k})"></i>`).join('');
+let C={};
+function readPal(){[...$('pal').children].forEach((e,i)=>C[PK[i]]=getComputedStyle(e).color);}
+readPal();
+new MutationObserver(readPal).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readPal);
+const alpha=(c,a)=>c.replace('rgb(','rgba(').replace(')',`,${a})`);
+function rgb(c){return c.match(/[\d.]+/g).slice(0,3).map(Number);}
+function mix(c1,c2,k){const a=rgb(c1),b=rgb(c2);return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')})`;}
+const fmt=(v,d)=>v.toFixed(d).replace('.',',');
+
+// ================= layers & toolbar =================
+let layers={P:1,I:1,V:1,H:1},spd=1;
+const LY=[['P','Potencia','<svg width="22" height="12"><circle cx="5" cy="6" r="3.2" fill="var(--sync)"/><circle cx="11" cy="6" r="3.2" fill="var(--gfl)"/><circle cx="17" cy="6" r="3.2" fill="var(--gfm)"/></svg>'],
+ ['I','Corriente','<svg width="22" height="12"><path d="M1 6 Q4 0 7 6 T13 6 T19 6" fill="none" stroke="var(--i)" stroke-width="2"/></svg>'],
+ ['V','Tensión','<svg width="22" height="12"><path d="M1 6 Q4 0 7 6 T13 6 T19 6" fill="none" stroke="var(--v)" stroke-width="2"/></svg>'],
+ ['H','Inercia','<svg width="22" height="12"><path d="M3 2 L10 6 L3 10Z M12 2 L19 6 L12 10Z" fill="var(--h)"/></svg>']];
+$('layers').insertAdjacentHTML('beforeend',LY.map(l=>`<button class="tb" data-l="${l[0]}" aria-pressed="true">${l[2]}${l[1]}</button>`).join(''));
+$('layers').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.l;layers[k]=layers[k]?0:1;b.setAttribute('aria-pressed',!!layers[k]);};
+$('legend').innerHTML=[
+ ...LY.map(l=>`<span>${l[2]}${l[1]}${l[0]==='P'?' (térmica, GFL, GFM)':''}</span>`),
+ '<span><svg width="20" height="16"><circle cx="10" cy="8" r="6.5" fill="none" stroke="var(--ink)" stroke-width="1.5"/><path d="M6.5 8q1.75-3 3.5 0t3.5 0" fill="none" stroke="var(--ink)" stroke-width="1.3"/></svg>Generador síncrono</span>',
+ '<span><svg width="20" height="16"><rect x="2" y="2" width="16" height="12" fill="none" stroke="var(--ink)" stroke-width="1.5"/><path d="M2 14L18 2" stroke="var(--ink)" stroke-width="1.2"/></svg>Inversor (CC/CA)</span>',
+ '<span><svg width="14" height="20"><circle cx="7" cy="7" r="5" fill="none" stroke="var(--ink)" stroke-width="1.5"/><circle cx="7" cy="13" r="5" fill="none" stroke="var(--ink)" stroke-width="1.5"/></svg>Transformador</span>',
+ '<span><svg width="22" height="10"><rect x="1" y="3" width="20" height="4" fill="var(--ink)"/></svg>Barra de 132 kV</span>'].join('');
+$('speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;spd=+b.dataset.s;[...$('speed').children].forEach(x=>x.setAttribute('aria-pressed',x===b));};
+
+// ================= stepper & side panel =================
+let seen=new Set([0]);
+$('stepper').insertAdjacentHTML('beforeend',STEPS.map((s,i)=>`<button data-i="${i}"><b>${i+1}</b>${s.k}</button>`).join(''));
+$('stepper').onclick=e=>{const b=e.target.closest('button');if(b){step=+b.dataset.i;resetStep();}};
+function renderStep(){
+ seen.add(step);const s=STEPS[step];
+ $('kick').textContent=`Paso ${step+1} de ${STEPS.length}`;
+ $('stT').textContent=s.t;$('stX').innerHTML=s.x;$('stP').innerHTML=s.p.map(p=>`<li>${p}</li>`).join('');
+ $('prev').disabled=step===0;$('next').disabled=step===STEPS.length-1;
+ [...$('stepper').querySelectorAll('button')].forEach((b,i)=>{b.setAttribute('aria-current',i===step);b.classList.toggle('seen',seen.has(i));});
+ const bs=$('stepper').querySelectorAll('button');
+ if(bs.length){const r0=bs[0].getBoundingClientRect(),r1=bs[step].getBoundingClientRect();$('bar').style.width=Math.max(0,r1.left-r0.left)+'px';}
+ const mb=(id,lab,on)=>`<button class="ab mode" id="${id}" aria-pressed="${on}" style="--c:var(--${on?'gfm':'gfl'})"><i></i>${lab}: ${on?'grid forming':'grid following'}</button>`;
+ let h='';
+ if(step>=2)h+=mb('wg','Eólico',windGFM);
+ if(step===4)h+=mb('gm','Batería',gfmMode)+`<button class="ab ev" id="dz">Repetir perturbación</button>`;
+ if(step===6)h+=`<button class="ab ev" id="dz">Provocar perturbación</button>`;
+ $('acts').innerHTML=h;
+ const wgb=$('wg');if(wgb)wgb.onclick=()=>{windGFM=!windGFM;if(step===4)resetStep();else renderStep();};
+ const gm=$('gm');if(gm)gm.onclick=()=>{gfmMode=!gfmMode;resetStep();};
+ const dz=$('dz');if(dz)dz.onclick=()=>{if(step===4)resetStep();else{S.m={df:0,fm:0,pgfl:0,agc:0,buf:[]};dist=t+.5;}playing=true;syncPlay();};
+}
+$('prev').onclick=()=>{if(step>0){step--;resetStep();}};
+$('next').onclick=()=>{if(step<STEPS.length-1){step++;resetStep();}};
+$('reset').onclick=()=>resetStep();
+function syncPlay(){$('play').textContent=playing?'Pausa':'Reproducir';$('play').setAttribute('aria-pressed',playing);}
+$('play').onclick=()=>{playing=!playing;syncPlay();};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click();});
+
+// ================= canvas setup =================
+const cv=$('cv'),cx=cv.getContext('2d'),c2=$('c2'),x2=c2.getContext('2d'),c3=$('c3'),x3=c3.getContext('2d');
+let W=0,H=0,dpr=1,q=1;
+const dims={};
+function size(){dpr=Math.min(2,window.devicePixelRatio||1);
+ [[cv,'m'],[c2,'2'],[c3,'3']].forEach(([c,k])=>{const r=c.getBoundingClientRect();dims[k]=[r.width,r.height];c.width=r.width*dpr;c.height=r.height*dpr;});
+ [W,H]=dims.m;q=Math.max(.6,Math.min(1.15,W/900));renderStep();}
+const ro=new ResizeObserver(size);ro.observe($('cvw'));ro.observe(c2);ro.observe(c3);
+
+// ================= unifilar layout =================
+const XN={term:.10,sol:.30,bat:.50,eol:.885,city:.17,ind:.41,vil:.89};
+const BUS={sub:[.035,.565],rb:[.735,.965]};
+const YG={lab:.05,st:.088,ex:.122,pic:.19,sym:.305,tr:.395},YB=.50,YL={sym:.615,pic:.75,lab:.83,st:.87};
+const NM={term:'Térmica',sol:'Solar FV',bat:'Baterías',eol:'Eólico',city:'Ciudad',ind:'Industria',vil:'Pueblo'};
+const ELAB=['Térmica → barra','Solar → barra','Baterías → barra','Barra → ciudad','Barra → industria','Línea larga (barra → nodo remoto)','Eólico → nodo remoto','Nodo remoto → pueblo'];
+const isGen=k=>['term','sol','bat','eol'].includes(k);
+function geo(i){
+ const [a,b]=E[i],yb=YB*H,pr=24*q;
+ if(i===5)return{A:{x:BUS.sub[1]*W,y:yb},B:{x:BUS.rb[0]*W,y:yb},side:'below'};
+ if(isGen(a)){const x=XN[a]*W;return{A:{x,y:YG.pic*H+pr},B:{x,y:yb},side:a==='eol'?'left':'right',ty:YG.sym*H+ (YG.tr-YG.sym)*H*.5};}
+ const x=XN[b]*W;return{A:{x,y:yb},B:{x,y:YL.pic*H-pr},side:b==='vil'?'left':'right',ty:YL.sym*H};
+}
+function colOf(k,F){return k==='eol'?(F.wg?C.gfm:C.gfl):k==='bat'?(F.gfmBat===false?C.gfl:C.gfm):k==='term'?C.sync:C.gfl;}
+
+// ================= pictograms =================
+function pict(k,x,y,s,F){
+ const on=F.on[k],en=F.en[k],c=isGen(k)?colOf(k,F):C.ink;
+ if(on<.02&&step!==5&&isGen(k)&&k!=='term')return;
+ cx.save();cx.translate(x,y);cx.globalAlpha=k==='term'?.3+.7*on:isGen(k)?Math.max(on,.3):1;
+ cx.lineWidth=1.6;cx.strokeStyle=c;cx.fillStyle=C.bg;cx.lineJoin='round';
+ if(k==='term'){
+  cx.beginPath();cx.rect(-s*.95,-s*.35,s*1.5,s*.8);cx.fill();cx.stroke();
+  cx.beginPath();cx.rect(-s*.75,-s*1,s*.25,s*.65);cx.fill();cx.stroke();
+  cx.beginPath();cx.rect(-s*.35,-s*.85,s*.25,s*.5);cx.fill();cx.stroke();
+  if(!F.tripped&&on>.5){cx.fillStyle=alpha(C.mute,.25);cx.beginPath();cx.arc(-s*.6,-s*1.2-Math.sin(t*2)*2,s*.18,0,7);cx.fill();}
+ }else if(k==='sol'){
+  for(let i=0;i<3;i++){const ox=-s*1.05+i*s*.7,oy=-s*.1;cx.beginPath();cx.moveTo(ox,oy+s*.3);cx.lineTo(ox+s*.25,oy-s*.3);cx.lineTo(ox+s*.85,oy-s*.3);cx.lineTo(ox+s*.6,oy+s*.3);cx.closePath();cx.fillStyle=alpha(c,.2);cx.fill();cx.stroke();}
+ }else if(k==='eol'){
+  cx.beginPath();cx.moveTo(-s*.07,s*.9);cx.lineTo(0,-s*.4);cx.lineTo(s*.07,s*.9);cx.stroke();
+  const a=theta*(F.P.eol>0?.35:.04);for(let i=0;i<3;i++){const b=a+i*2.094;cx.beginPath();cx.moveTo(0,-s*.4);cx.lineTo(Math.cos(b)*s*.8,-s*.4+Math.sin(b)*s*.8);cx.stroke();}
+  cx.beginPath();cx.arc(0,-s*.4,s*.09,0,7);cx.fillStyle=c;cx.fill();
+ }else if(k==='bat'){
+  cx.beginPath();cx.roundRect(-s*.85,-s*.45,s*1.7,s*.9,3);cx.fill();cx.stroke();
+  cx.fillStyle=c;cx.fillRect(-s*.2,-s*.6,s*.4,s*.15);
+  for(let i=0;i<3;i++){cx.globalAlpha=en?1:.35;cx.fillRect(-s*.66+i*s*.46,-s*.27,s*.36,s*.54);}
+ }else{
+  cx.strokeStyle=en?C.ink:C.dead;
+  const flick=k==='vil'&&F.osc>.32&&Math.sin(t*37)>.2,lit=en&&!flick?C.lit:C.dead;
+  if(k==='ind'){
+   cx.beginPath();cx.moveTo(-s,s*.5);cx.lineTo(-s,-s*.05);for(let i=0;i<3;i++){cx.lineTo(-s+i*s*.55+s*.55,-s*.4);cx.lineTo(-s+i*s*.55+s*.55,-s*.05);}cx.lineTo(s*.65,s*.5);cx.closePath();cx.fill();cx.stroke();
+   cx.beginPath();cx.rect(s*.68,-s*.8,s*.22,s*1.3);cx.fill();cx.stroke();
+   cx.fillStyle=lit;for(let i=0;i<3;i++)cx.fillRect(-s*.85+i*s*.55,s*.1,s*.25,s*.2);
+  }else{
+   const B=k==='city'?[[-.95,.48,.95],[-.45,.45,1.35],[.02,.42,.8],[.46,.45,1.1]]:[[-.95,.55,.45],[-.25,.55,.45],[.45,.55,.45]];
+   B.forEach(([bx,bw,bh])=>{
+    cx.beginPath();if(k==='vil'){cx.moveTo(bx*s,s*.5);cx.lineTo(bx*s,0);cx.lineTo((bx+bw/2)*s,-s*.35);cx.lineTo((bx+bw)*s,0);cx.lineTo((bx+bw)*s,s*.5);cx.closePath();}
+    else cx.rect(bx*s,(.5-bh)*s,bw*s,bh*s);
+    cx.fillStyle=C.bg;cx.fill();cx.stroke();cx.fillStyle=lit;
+    if(k==='vil')cx.fillRect((bx+bw*.3)*s,s*.12,bw*.4*s,s*.18);
+    else for(let r=0;r<Math.floor(bh/.28);r++)cx.fillRect((bx+bw*.25)*s,(.5-bh+.12+r*.28)*s,bw*.5*s,s*.1);
+   });
+  }
+ }
+ cx.restore();
+}
+
+// ================= unifilar symbols =================
+function symGen(x,y,r,col,F){cx.save();cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=C.bg;cx.fill();cx.strokeStyle=col;cx.lineWidth=1.8;cx.stroke();
+ cx.beginPath();cx.moveTo(x-r*.55,y);cx.quadraticCurveTo(x-r*.275,y-r*.6,x,y);cx.quadraticCurveTo(x+r*.275,y+r*.6,x+r*.55,y);cx.stroke();
+ if(F.tripped){cx.strokeStyle=C.ev;cx.lineWidth=3;cx.beginPath();cx.moveTo(x-r*1.1,y-r*1.1);cx.lineTo(x+r*1.1,y+r*1.1);cx.moveTo(x+r*1.1,y-r*1.1);cx.lineTo(x-r*1.1,y+r*1.1);cx.stroke();}cx.restore();}
+function symInv(x,y,w,h,col,a){cx.save();cx.globalAlpha=a;cx.fillStyle=C.bg;cx.strokeStyle=col;cx.lineWidth=1.8;cx.beginPath();cx.rect(x-w/2,y-h/2,w,h);cx.fill();cx.stroke();
+ cx.lineWidth=1.2;cx.beginPath();cx.moveTo(x-w/2,y+h/2);cx.lineTo(x+w/2,y-h/2);cx.stroke();
+ cx.fillStyle=col;cx.font=`600 ${Math.max(10,h*.42)}px Inter,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('=',x-w*.24,y-h*.2);cx.fillText('~',x+w*.24,y+h*.2);cx.restore();}
+function symTr(x,y,r,col,a){cx.save();cx.globalAlpha=a;cx.fillStyle=C.bg;cx.fillRect(x-r*1.9,y-r*1.7,r*3.8,r*3.4);cx.strokeStyle=col;cx.lineWidth=1.6;[-.6,.6].forEach(o=>{cx.beginPath();cx.arc(x,y+o*r,r,0,7);cx.stroke();});cx.restore();}
+function symLoad(x,y,r,col){cx.save();cx.fillStyle=col;cx.beginPath();cx.moveTo(x-r,y-r*.6);cx.lineTo(x+r,y-r*.6);cx.lineTo(x,y+r*.9);cx.closePath();cx.fill();cx.restore();}
+function dial(x,y,r,own,col,showRef,a){cx.save();cx.globalAlpha=a;cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=C.bg;cx.fill();cx.strokeStyle=C.rule;cx.lineWidth=1.3;cx.stroke();
+ if(showRef){cx.setLineDash([2.5,2.5]);cx.strokeStyle=C.mute;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+Math.cos(theta)*r*.85,y+Math.sin(theta)*r*.85);cx.stroke();cx.setLineDash([]);}
+ if(own!==null){cx.strokeStyle=col;cx.lineWidth=2.2;cx.lineCap='round';cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+Math.cos(theta+own)*r*.85,y+Math.sin(theta+own)*r*.85);cx.stroke();}cx.restore();}
+
+// ================= lanes =================
+function lanes(i,F,g){
+ const {A,B}=g,live=F.live[i],fl=F.flow[i],dir=Math.sign(fl)||1;
+ const len=Math.hypot(B.x-A.x,B.y-A.y),ux=(B.x-A.x)/len,uy=(B.y-A.y)/len,nx=-uy,ny=ux;
+ const act=['P','I','V','H'].filter(k=>layers[k]),gap=Math.max(8,11*q),amp=Math.max(2.6,4.3*q);
+ const pt=(d,o)=>[A.x+ux*d+nx*o,A.y+uy*d+ny*o];
+ const lam=Math.max(18,26*q),ph=t*6*dir;
+ act.forEach((k,j)=>{
+  const off=(j-(act.length-1)/2)*gap,col=k==='P'?C.mute:C[k.toLowerCase()];
+  cx.strokeStyle=alpha(col,live?.16:.08);cx.lineWidth=1;cx.beginPath();cx.moveTo(...pt(0,off));cx.lineTo(...pt(len,off));cx.stroke();
+  if(!live)return;
+  if(k==='P'){
+   if(Math.abs(fl)<.004)return;const mg=Math.abs(fl),n=Math.max(2,Math.round(len/20*Math.min(1,.25+mg*2.2))),r=Math.max(2,Math.min(4,1.8+mg*5))*Math.min(1,q+.1);
+   for(let m=0;m<n;m++){const u=((eph[i]+m/n)%1+1)%1,[x,y]=pt(u*len,off);
+    const src=i===0?C.sync:i===1?C.gfl:i===2?colOf('bat',F):i===6||(i===5&&dir<0)?colOf('eol',F):mixc(F,(m*.618)%1);
+    cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=src;cx.fill();}
+  }else if(k==='I'||k==='V'){
+   let a;if(k==='I')a=F.I[i]<.5?0:amp*(.25+.75*Math.min(1,F.I[i]/300));
+   else{const v=(F.V[E[i][0]]+F.V[E[i][1]])/2;a=v<.03?0:amp*Math.max(0,Math.min(1.25,(v-.85)/.15));}
+   const lag=k==='I'?.55:0;
+   cx.strokeStyle=col;cx.lineWidth=1.8;cx.beginPath();
+   for(let d=0;d<=len;d+=2.5){const o=off+a*Math.sin(d/lam*2*Math.PI-ph-lag);const [x,y]=pt(d,o);d?cx.lineTo(x,y):cx.moveTo(x,y);}cx.stroke();
+  }else if(k==='H'){
+   const hv=F.Hf[i];if(Math.abs(hv)<.12)return;const mh=Math.min(1,Math.abs(hv)/8),n=Math.max(2,Math.round(len/28*(.35+mh))),sg=Math.sign(hv),sz=Math.max(3.5,5*q);
+   cx.fillStyle=col;
+   for(let m=0;m<n;m++){const u=((ephH[i]+m/n)%1+1)%1,[x,y]=pt(u*len,off);cx.beginPath();cx.moveTo(x+ux*sz*sg,y+uy*sz*sg);cx.lineTo(x-ux*sz*.6*sg+nx*sz*.7,y-uy*sz*.6*sg+ny*sz*.7);cx.lineTo(x-ux*sz*.6*sg-nx*sz*.7,y-uy*sz*.6*sg-ny*sz*.7);cx.closePath();cx.fill();}
+  }
+ });
+ return act.length*gap;
+}
+let MIX=null;
+function mixc(F,u){let acc=0;for(const [k,v] of MIX){acc+=v;if(u<acc)return colOf(k,F);}return C.sync;}
+
+// ================= data tags =================
+function tag(x,y,rows,side,border){
+ const fs=Math.max(12,12.5*q),lh=fs+4;cx.font=`600 ${fs}px Inter,sans-serif`;
+ const w=Math.max(...rows.map(r=>cx.measureText(r[0]).width))+20,h=rows.length*lh+8;
+ let x0=side==='left'?x-w:side==='right'?x:x-w/2,y0=side==='below'?y:y-h/2;
+ x0=Math.max(2,Math.min(W-w-2,x0));
+ cx.save();cx.fillStyle=alpha(C.bg,.95);cx.strokeStyle=border;cx.lineWidth=1;cx.beginPath();cx.roundRect(x0,y0,w,h,4);cx.fill();cx.stroke();
+ cx.textBaseline='middle';cx.textAlign='left';
+ rows.forEach((r,j)=>{const yy=y0+4+lh*j+lh/2;cx.fillStyle=r[1];cx.fillRect(x0+6,yy-3,6,6);cx.fillStyle=C.ink;cx.fillText(r[0],x0+16,yy+.5);});
+ cx.restore();
+}
+function rowsFor(i,F){const r=[],[a,b]=E[i];
+ if(layers.P)r.push([fmt(Math.abs(F.flow[i])*100,0)+' MW',C.gfl]);
+ if(layers.I)r.push([fmt(F.I[i],0)+' A',C.i]);
+ if(layers.V)r.push([fmt(66*(F.V[a]+F.V[b]),1)+' kV',C.v]);
+ if(layers.H)r.push([(F.Hf[i]<-.05?'−':F.Hf[i]>.05?'+':'')+fmt(Math.abs(F.Hf[i]),1)+' MW in.',C.h]);
+ return r;}
+
+// ================= main draw =================
+function draw(F){
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+ const s=Math.max(13,20*q),yb=YB*H,fs=Math.max(12,13.5*q);
+ const tot=Math.max(.001,F.P.term+F.P.sol+F.P.eol+F.P.bat);
+ MIX=[['term',F.P.term/tot],['sol',F.P.sol/tot],['eol',F.P.eol/tot],['bat',F.P.bat/tot]];
+ // conductors + lanes
+ const G=E.map((e,i)=>geo(i)),LW=[];
+ E.forEach(([a,b],i)=>{
+  const g=G[i];if(!F.live[i]&&step!==5&&[0,1,2,6].includes(i)&&F.on[a]<.05){LW[i]=-1;return;}
+  cx.strokeStyle=F.live[i]?(i===5&&F.osc>.15?C.ev:alpha(C.ink,.35)):C.dead;cx.lineWidth=1.2;if(i===5)cx.setLineDash([8,5]);
+  cx.beginPath();cx.moveTo(g.A.x,g.A.y);cx.lineTo(g.B.x,g.B.y);cx.stroke();cx.setLineDash([]);
+  LW[i]=lanes(i,F,g);
+ });
+ // towers on long line
+ {const g=G[5],hw=(LW[5]||10)/2;for(let j=1;j<4;j++){const x=g.A.x+(g.B.x-g.A.x)*j/4,y=yb-hw-4;cx.strokeStyle=F.live[5]?alpha(C.ink,.55):C.dead;cx.lineWidth=1.3;cx.beginPath();cx.moveTo(x-6*q,y);cx.lineTo(x,y-18*q);cx.lineTo(x+6*q,y);cx.moveTo(x-7*q,y-12*q);cx.lineTo(x+7*q,y-12*q);cx.stroke();}
+  if(step===2&&F.scr<3){cx.fillStyle=C.ev;cx.font=`600 ${fs}px Inter,sans-serif`;cx.textAlign='center';const nr=Object.values(layers).filter(Boolean).length;cx.fillText('línea larga: red débil',(g.A.x+g.B.x)/2,W>=520&&nr?yb+hw+12+nr*(Math.max(12,12.5*q)+4)+8+16:yb+hw+18);}}
+ // buses
+ Object.entries(BUS).forEach(([k,[x0,x1]])=>{const en=F.en[k];cx.fillStyle=en?C.ink:C.dead;cx.fillRect(x0*W,yb-3,(x1-x0)*W,6);
+  const v=F.V[k],lab=k==='sub'?'Subestación':'Nodo remoto';
+  const xx=(k==='sub'?XN.sol:BUS.rb[0])*W+(k==='sub'?(LW[1]>0?LW[1]/2:0)+10*q:4);
+  cx.textBaseline='alphabetic';cx.textAlign='left';
+  cx.font=`600 ${fs}px Inter,sans-serif`;cx.fillStyle=C.ink;cx.fillText(lab,xx,yb-fs-12);
+  cx.font=`500 ${fs*.92}px Inter,sans-serif`;cx.fillStyle=layers.V&&v>=.03?C.v:C.mute;cx.fillText(v<.03?'sin tensión':layers.V?`${fmt(132*v,1)} kV`:'132 kV',xx,yb-8);
+ });
+ // generators
+ ['term','sol','bat','eol'].forEach(k=>{
+  const on=F.on[k];if(on<.02&&step!==5&&k!=='term')return;
+  const x=XN[k]*W,yp=YG.pic*H,col=colOf(k,F),a=k==='term'?.3+.7*on:Math.max(on,.35);
+  if(layers.H&&F.Ek[k]>0){cx.save();cx.beginPath();cx.arc(x,yp,s*1.45,0,7);cx.strokeStyle=C.h;cx.lineWidth=1.3+F.Ek[k]/150;cx.setLineDash([6,5]);cx.lineDashOffset=-theta*8;cx.stroke();cx.restore();}
+  const gfm=(k==='bat'&&F.gfmBat!==false&&F.en.bat&&on>.5)||(k==='eol'&&F.wg&&F.en.eol&&on>.5);
+  if(gfm){const pu=(t*1.1+(k==='eol'?.5:0))%1;cx.beginPath();cx.arc(x,yp,s*(1.15+pu*.9),0,7);cx.strokeStyle=alpha(C.gfm,.45*(1-pu));cx.lineWidth=2;cx.stroke();}
+  pict(k,x,yp,s,F);
+  if(k==='term')symGen(x,YG.sym*H,Math.max(10,13*q),col,F);else symInv(x,YG.sym*H,Math.max(26,34*q),Math.max(18,24*q),col,a);
+  symTr(x,YG.tr*H,Math.max(6,7.5*q),C.ink,a);
+  // dial
+  const dx=x+s*1.55,dy=yp-s*.55,r=Math.max(8,10*q);
+  if(k==='term'){if(step!==5&&!F.tripped)dial(dx,dy,r,0,C.sync,false,a);}
+  else if(k==='bat'){if(on>.05)dial(dx,dy,r,0,col,F.en.bat&&F.gfmBat===false,a);}
+  else if(k==='eol'&&F.wg)dial(dx,dy,r,step===5&&!F.en.eol?null:F.err.eol,C.gfm,step===5&&F.en.eol&&!(F.P.eol>0),1);
+  else{const hr=step!==5||F.en[k];dial(dx,dy,r,hr?F.err[k]:null,C.gfl,hr,1);}
+  // labels
+  cx.textAlign='center';cx.textBaseline='alphabetic';
+  const md=k==='term'?'':k==='eol'?(F.wg?' · GFM':' · GFL'):k==='bat'?(F.gfmBat===false?' · GFL':' · GFM'):' · GFL';
+  cx.font=`600 ${fs}px Inter,sans-serif`;cx.fillStyle=C.ink;cx.globalAlpha=a;cx.fillText((W<520&&k==='sol'?'Solar':NM[k])+(W<520?'':md),x,YG.lab*H+fs*.4);
+  if(F.tag[k]&&W>=520){cx.font=`500 ${fs*.9}px Inter,sans-serif`;cx.fillStyle=/oscil|fuera|midiendo/.test(F.tag[k])?C.ev:C.mute;cx.fillText(F.tag[k],x,YG.st*H+fs*.4);}
+  if(layers.H&&F.Ek[k]>0){cx.font=`600 ${fs*.9}px Inter,sans-serif`;cx.fillStyle=C.h;cx.fillText(fmt(F.Ek[k],0)+' MWs',x,YG.ex*H+fs*.4);}
+  cx.globalAlpha=1;
+ });
+ // loads
+ ['city','ind','vil'].forEach(k=>{
+  const x=XN[k]*W,en=F.en[k];symLoad(x,YL.sym*H,Math.max(6,8*q),en?C.ink:C.dead);symTr(x,(YL.sym*H+yb)/2,Math.max(5,6.5*q),en?C.ink:C.dead,1);
+  pict(k,x,YL.pic*H,s,F);
+  cx.textAlign='center';cx.font=`600 ${fs}px Inter,sans-serif`;cx.fillStyle=C.ink;cx.fillText(NM[k],x,YL.lab*H+fs*.4);
+  cx.font=`500 ${fs*.9}px Inter,sans-serif`;cx.fillStyle=C.mute;if(W>=520)cx.fillText(en?fmt((F.L[k]||0)*100,0)+' MW de demanda':'sin servicio',x,YL.st*H+fs*.4);
+ });
+ // data tags
+ if(W>=520&&Object.values(layers).some(Boolean))E.forEach((e,i)=>{
+  if(LW[i]===-1||!F.live[i])return;const g=G[i],rows=rowsFor(i,F),hw=LW[i]/2+8;
+  const bord=i===5&&F.osc>.15?C.ev:C.rule;
+  if(g.side==='below')tag((g.A.x+g.B.x)/2,yb+hw+4,rows,'below',bord);
+  else{const y=i<3||i===6?(YG.sym*H+YG.tr*H)/2:(yb+YL.pic*H)/2-6;tag(g.A.x+(g.side==='left'?-hw-14*q:hw+14*q),y,rows,g.side,bord);}
+ });
+ if(F.dark){cx.fillStyle=C.ev;cx.font=`700 ${fs*1.25}px "Source Serif 4",Georgia,serif`;cx.textAlign='center';cx.fillText('Apagón: no hay tensión en la red',W*.65,H*.70);}
+}
+
+// ================= charts =================
+function axes(ctx,w,h,pad,ymin,ymax,step0,unit,yfmt){
+ ctx.font='12px Inter,sans-serif';ctx.fillStyle=C.mute;ctx.strokeStyle=C.rule;ctx.lineWidth=1;ctx.textBaseline='middle';
+ const Y=v=>pad.t+(ymax-v)/(ymax-ymin)*(h-pad.t-pad.b),X=tt=>pad.l+(tt-(t-20))/20*(w-pad.l-pad.r);
+ for(let v=Math.ceil(ymin/step0)*step0;v<=ymax+1e-9;v+=step0){const y=Y(v);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.textAlign='right';ctx.fillText(yfmt(v),pad.l-6,y);}
+ ctx.textAlign='center';ctx.textBaseline='top';
+ for(let k=Math.ceil((t-20)/5)*5;k<=t;k+=5){if(k<0)continue;const x=X(k);ctx.beginPath();ctx.moveTo(x,h-pad.b);ctx.lineTo(x,h-pad.b+4);ctx.stroke();ctx.fillText(k+' s',x,h-pad.b+6);}
+ ctx.strokeStyle=C.ink;ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,h-pad.b);ctx.lineTo(w-pad.r,h-pad.b);ctx.stroke();
+ ctx.save();ctx.translate(12,pad.t+(h-pad.t-pad.b)/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=C.mute;ctx.fillText(unit,0,0);ctx.restore();
+ if(dist>=0&&t>=dist&&dist>t-20){const x=X(dist);ctx.strokeStyle=C.ev;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,h-pad.b);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=C.ev;ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('t₀ evento',x+4,pad.t);}
+ return {X,Y};
+}
+function line(ctx,X,Y,ix,col,wd){ctx.strokeStyle=col;ctx.lineWidth=wd;ctx.beginPath();let pen=false;hist.forEach(hh=>{const v=hh[ix];if(isNaN(v)){pen=false;return;}const x=X(hh[0]),y=Y(v);pen?ctx.lineTo(x,y):ctx.moveTo(x,y);pen=true;});ctx.stroke();}
+function drawCharts(){
+ {const [w,h]=dims['2'];x2.setTransform(dpr,0,0,dpr,0,0);x2.clearRect(0,0,w,h);
+  const fv=hist.map(r=>r[1]).filter(v=>!isNaN(v)),mn=fv.length?Math.min(...fv):50;
+  const ymin=Math.min(49.6,Math.floor((mn-.05)*10)/10),ymax=50.2,st=(ymax-ymin)>.9?.25:.1;
+  const pad={l:58,r:14,t:10,b:26},{X,Y}=axes(x2,w,h,pad,ymin,ymax,st,'Hz',v=>fmt(v,st<.2?1:2));
+  x2.strokeStyle=C.mute;x2.setLineDash([2,3]);x2.beginPath();x2.moveTo(pad.l,Y(50));x2.lineTo(w-pad.r,Y(50));x2.stroke();x2.setLineDash([]);
+  line(x2,X,Y,1,C.ink,2);
+  if(fv.length&&mn<49.95){const r=hist.find(hh=>hh[1]===mn);if(r){const x=X(r[0]),y=Y(mn);x2.fillStyle=C.ev;x2.beginPath();x2.arc(x,y,3.5,0,7);x2.fill();x2.font='600 12px Inter,sans-serif';x2.textAlign=x>w-90?'right':'left';x2.textBaseline='top';x2.fillText('mín. '+fmt(mn,2)+' Hz',x+(x>w-90?-6:6),y+4);}}}
+ {const [w,h]=dims['3'];x3.setTransform(dpr,0,0,dpr,0,0);x3.clearRect(0,0,w,h);
+  const pad={l:58,r:14,t:10,b:26},{X,Y}=axes(x3,w,h,pad,-4,24,4,'MW',v=>fmt(v,0));
+  line(x3,X,Y,2,C.gfm,2.2);line(x3,X,Y,3,C.gfl,2.2);
+  const lst=hist[hist.length-1];if(lst){x3.font='600 12px Inter,sans-serif';x3.textAlign='right';x3.textBaseline='bottom';
+   const yg=Y(lst[2]),yl=Y(lst[3]),sep=Math.abs(yg-yl)<16?(yg<yl?-8:8):0;
+   x3.fillStyle=C.gfm;x3.fillText('GFM',w-pad.r-2,yg-4+sep);x3.fillStyle=C.gfl;x3.fillText('GFL',w-pad.r-2,yl-4-sep);}}
+}
+
+// ================= loop =================
+let last=performance.now(),F0=null,tb=0;
+function loop(now){
+ let dt=Math.min(.05,(now-last)/1000)*spd;last=now;
+ if(playing||!F0){
+  if(!playing)dt=0;t+=dt;
+  const F=frame(dt||1e-6);F0=F;
+  const fH=isNaN(F.f)?50:F.f;theta+=dt*2*Math.PI*.5*(1+(fH-50)*1.2);
+  E.forEach((e,i)=>{const sg=Math.sign(F.flow[i]);eph[i]+=dt*sg*Math.min(.6,.12+Math.abs(F.flow[i])*.9);ephH[i]+=dt*Math.sign(F.Hf[i])*Math.min(.9,.3+Math.abs(F.Hf[i])/10);});
+  if(dt>0){rocof=isNaN(F.f)||isNaN(prevF)?0:rocof*.85+.15*((F.f-prevF)/dt);prevF=F.f;}
+  if(t-lastPush>=.05||lastPush<0){hist.push([t,F.f,(F.pg||0)*100,(F.pl||0)*100]);lastPush=t;while(hist.length&&hist[0][0]<t-20.5)hist.shift();}
+  $('mF').textContent=isNaN(F.f)?'0,00':fmt(F.f,2);
+  $('mR').textContent=fmt(Math.abs(rocof)<.005?0:rocof,2);
+  $('mV').textContent=fmt(132*F.V.sub,1);
+  $('mH').textContent=fmt(F.EkT,0);
+  const sc=F.scr;$('mS').textContent=sc===null?'—':fmt(sc,1);
+  $('mSl').textContent=sc===null?(step===0?'sin inversores':'sin red'):sc<2?'muy débil':sc<3?'débil':'fuerte';
+  $('mSl').style.color=sc!==null&&sc<3?C.ev:'';
+  $('clock').textContent=`t = ${fmt(t,1)} s`;
+  if($('tdet').open&&now-tb>300){tb=now;$('tval').innerHTML=E.map((e,i)=>`<tr><td>${ELAB[i]}</td><td class="n">${F.live[i]?fmt(Math.abs(F.flow[i])*100,1):'—'}</td><td class="n">${F.live[i]?fmt(F.I[i],0):'—'}</td><td class="n">${fmt(66*(F.V[e[0]]+F.V[e[1]]),1)}</td><td class="n">${fmt(F.Hf[i],2)}</td></tr>`).join('');}
+ }
+ if(F0&&W){draw(F0);drawCharts();}
+ requestAnimationFrame(loop);
+}
+syncPlay();
+size();
+resetStep();
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
