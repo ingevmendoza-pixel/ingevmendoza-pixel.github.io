@@ -1,309 +1,247 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ing. Mendoza - Material Didáctico</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 40px 20px;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        
-        .header {
-            text-align: center;
-            color: white;
-            margin-bottom: 50px;
-        }
-        
-        .header h1 {
-            font-size: 48px;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-        }
-        
-        .header p {
-            font-size: 20px;
-            opacity: 0.95;
-        }
-        
-        .badge {
-            display: inline-block;
-            background: rgba(255,255,255,0.2);
-            padding: 5px 15px;
-            border-radius: 20px;
-            margin-top: 15px;
-            font-size: 14px;
-        }
-        
-        .section {
-            background: white;
-            border-radius: 20px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        }
-        
-        .section h2 {
-            color: #4a5568;
-            font-size: 28px;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 3px solid #667eea;
-            display: inline-block;
-        }
-        
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 25px;
-            margin-top: 25px;
-        }
-        
-        .card {
-            background: #f7fafc;
-            border-radius: 15px;
-            padding: 20px;
-            transition: transform 0.3s, box-shadow 0.3s;
-            cursor: pointer;
-            border: 1px solid #e2e8f0;
-        }
-        
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            border-color: #667eea;
-        }
-        
-        .card h3 {
-            color: #2d3748;
-            font-size: 20px;
-            margin-bottom: 12px;
-        }
-        
-        .card p {
-            color: #718096;
-            font-size: 14px;
-            line-height: 1.5;
-            margin-bottom: 15px;
-        }
-        
-        .card a {
-            text-decoration: none;
-            color: #667eea;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-        
-        .card a:hover {
-            color: #764ba2;
-        }
-        
-        .icon {
-            font-size: 42px;
-            margin-bottom: 10px;
-        }
-        
-        .tag {
-            display: inline-block;
-            background: #e2e8f0;
-            padding: 3px 10px;
-            border-radius: 12px;
-            font-size: 11px;
-            color: #4a5568;
-            margin-top: 10px;
-            margin-right: 5px;
-        }
-        
-        footer {
-            text-align: center;
-            color: white;
-            margin-top: 40px;
-            padding: 20px;
-            opacity: 0.8;
-        }
-        
-        @media (max-width: 768px) {
-            .header h1 { font-size: 32px; }
-            .grid { grid-template-columns: 1fr; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ing. Veronica Mendoza · Material didáctico</title>
+<meta name="description" content="Animaciones interactivas de Electricidad y Química para usar en clase o estudiar desde el celular: carga eléctrica, conductores y aislantes, ley de Ohm, inversores grid forming y más.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ing. Veronica Mendoza · Material didáctico interactivo">
+<meta property="og:description" content="Animaciones interactivas de Electricidad y Química para el aula y para estudiar.">
+<meta property="og:url" content="https://ingevmendoza-pixel.github.io/">
+<meta property="og:image" content="https://ingevmendoza-pixel.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1117);--soft:light-dark(#f5f7fa,#151b24);--ink:light-dark(#111827,#e8edf3);--mute:light-dark(#5b6675,#97a3b3);--rule:light-dark(#dfe4ea,#2a3340);--el:light-dark(#1f6be0,#5c9bff);--qu:light-dark(#0e9580,#2fc9ad);--acc:light-dark(#e6a100,#ffc53d)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;line-height:1.15;margin:0;font-weight:700}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding-inline:max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>📚 Ing. Veronica Mendoza</h1>
-            <p>Material Didáctico Interactivo</p>
-            <div class="badge">⚡ Ingeniería Eléctrica | 🧪 Química | 📖 Educación</div>
-        </div>
-        
-        <!-- Sección: Química -->
-        <div class="section">
-            <h2>🧪 Química</h2>
-            <div class="grid" id="quimica-grid"></div>
-        </div>
-        
-        <!-- Sección: Electricidad -->
-        <div class="section">
-            <h2>⚡ Electricidad</h2>
-            <div class="grid" id="electricidad-grid"></div>
-        </div>
-        
-        <!-- Sección: Recursos Descargables -->
-        <div class="section">
-            <h2>📥 Recursos Descargables</h2>
-            <div class="grid" id="recursos-grid">
-                <div class="card">
-                    <div class="icon">📄</div>
-                    <h3>Guías de Estudio</h3>
-                    <p>Próximamente: guías en PDF, ejercicios resueltos y material complementario.</p>
-                    <span class="tag">Próximamente</span>
-                </div>
-            </div>
-        </div>
-        
-        <footer>
-            <p>Material educativo interactivo | Ingeniera Veronica Mendoza</p>
-            <p style="font-size: 12px;">Las animaciones son interactivas - Actualizado constantemente</p>
-        </footer>
-    </div>
-    
-    <script>
-        // 📌 LISTA DE ANIMACIONES - Todas las animaciones que tienes subidas
-        const animaciones = [
-            { 
-                nombre: "⚛️ Formación de Iones", 
-                archivo: "iones.html", 
-                descripcion: "Visualización del proceso de ionización en el cloruro de hidrógeno (HCl). Átomos neutros, enlace covalente y separación en iones H⁺ y Cl⁻.",
-                materia: "quimica",
-                tags: ["iones", "enlace químico", "HCl"]
-            },
-            { 
-                nombre: "⚛️ Modelo Atómico", 
-                archivo: "modelo_atomico.html", 
-                descripcion: "Estructura del átomo: núcleo con protones y neutrones, electrones en órbitas. Visualización interactiva.",
-                materia: "quimica",
-                tags: ["átomo", "estructura atómica", "electrones"]
-            },
-            { 
-                nombre: " ⚡Conductores vs Aislantes", 
-                archivo: "comparacion_atomos.html", 
-                descripcion: "Comparación atómica entre Cobre (conductor), Aluminio (conductor) y Azufre (aislante). La capa de valencia determina el comportamiento eléctrico.",
-                materia: "electricidad",
-                tags: ["conductores", "aislantes", "cobre", "aluminio", "azufre"]
-            },
-            { 
-                nombre: "⚡ Diferencia de Potencial", 
-                archivo: "diferencia_potencial.html", 
-                descripcion: "Visualización del concepto de diferencia de potencial (voltaje) en circuitos eléctricos.",
-                materia: "electricidad",
-                tags: ["voltaje", "potencial", "circuitos"]
-            },
-            { 
-                nombre: "⚡ Flujo de Electrones", 
-                archivo: "flujo_electrones.html", 
-                descripcion: "Visualización del flujo de electrones en materiales conductores.",
-                materia: "electricidad",
-                tags: ["electrones", "flujo", "conductividad"]
-            },
-            { 
-                nombre: "⚡ Cargas ", 
-                archivo: "cargas_campos.html", 
-                descripcion: "Visualización del flujod de carga.",
-                materia: "electricidad",
-                tags: ["cargas", "flujo", "campos"]
-            },
-            { 
-              
-                nombre: "⚡Diferencia potencial 2 ", 
-                archivo: "diferencia_potencial2.html", 
-                descripcion: "Visualización del flujod de carga.",
-                materia: "electricidad",
-                tags: ["cargas", "flujo", "campos"]
-            },
-            { nombre: "⚡Proporcionalidad ", 
-                archivo: "proporcionalida.html", 
-                descripcion: "Visualización de proporcionalidad en la ley de ohm.Tiene 3 modos que se eligen con las pestañas.",
-                materia: "electricidad",
-                tags: ["ley OHM", "tension", "corriente"]
-            },
-            { nombre: "⚡ Carga Eléctrica y Electrones",
-                archivo: "carga_electrica.html",
-                descripcion: "Conversión interactiva entre número de electrones (N) y carga eléctrica (Q) con visualización gráfica en contenedor.",
-                materia: "electricidad",
-                tags: ["carga", "electrones", "coulombs", "conversión"]
-            },
-            { nombre: "⚡ Grid Forming vs Grid Following",
-                archivo: "grid_forming_grid_following.html",
-                descripcion: "Red de 132 kV animada paso a paso: cómo se comportan los inversores grid following y grid forming, con potencia, corriente, tensión e inercia circulando por cada línea.",
-                materia: "electricidad",
-                tags: ["inversores", "grid forming", "inercia", "renovables"]
-            },
 
-        ];
-        
-        // Cargar animaciones en la sección de Química
-        const quimicaGrid = document.getElementById("quimica-grid");
-        const electricidadGrid = document.getElementById("electricidad-grid");
-        
-        quimicaGrid.innerHTML = "";
-        electricidadGrid.innerHTML = "";
-        
-        const quimicas = animaciones.filter(a => a.materia === "quimica");
-        const electricas = animaciones.filter(a => a.materia === "electricidad");
-        
-        // Agregar animaciones de Química
-        if (quimicas.length > 0) {
-            quimicas.forEach(anim => {
-                quimicaGrid.innerHTML += `
-                    <div class="card">
-                        <div class="icon">${anim.nombre.charAt(0)}</div>
-                        <h3>${anim.nombre}</h3>
-                        <p>${anim.descripcion}</p>
-                        <a href="${anim.archivo}">🔗 Ver animación →</a>
-                        <div>
-                            ${anim.tags.map(tag => `<span class="tag">#${tag}</span>`).join('')}
-                        </div>
-                    </div>
-                `;
-            });
-        } else {
-            quimicaGrid.innerHTML = '<div class="card"><p>Próximamente más animaciones de química...</p></div>';
-        }
-        
-        // Agregar animaciones de Electricidad
-        if (electricas.length > 0) {
-            electricas.forEach(anim => {
-                electricidadGrid.innerHTML += `
-                    <div class="card">
-                        <div class="icon">${anim.nombre.charAt(0)}</div>
-                        <h3>${anim.nombre}</h3>
-                        <p>${anim.descripcion}</p>
-                        <a href="${anim.archivo}">🔗 Ver animación →</a>
-                        <div>
-                            ${anim.tags.map(tag => `<span class="tag">#${tag}</span>`).join('')}
-                        </div>
-                    </div>
-                `;
-            });
-        } else {
-            electricidadGrid.innerHTML = '<div class="card"><p>Próximamente animaciones de electricidad...</p></div>';
-        }
-    </script>
+<style>
+.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.brand{font:700 18px/1.2 "Source Serif 4",Georgia,serif;text-decoration:none;white-space:nowrap}
+.top nav{display:flex;gap:4px;overflow-x:auto}
+.top nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:6px;text-decoration:none;font-size:15px;color:var(--mute)}
+.top nav a:hover{color:var(--ink);background:var(--soft)}
+@media(max-width:620px){.brand{display:none}.top nav{width:100%}}
+</style>
+<header class="top band"><div class="wrap">
+  <a class="brand" href="#">Ing. Veronica Mendoza</a>
+  <nav aria-label="Secciones"><a href="#electricidad">Electricidad</a><a href="#quimica">Química</a><a href="#recursos">Recursos</a><a href="#sobre-mi">Sobre mí</a></nav>
+</div></header>
+
+<style>
+.hero{padding-block:clamp(36px,6vw,72px) 32px;border-bottom:1px solid var(--rule)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:center}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero svg{display:none}}
+.hero h1{font-size:clamp(34px,5vw,54px);letter-spacing:-.01em}
+.hero p{font-size:18px;color:var(--mute);margin:14px 0 0;max-width:56ch}
+.stats{display:flex;flex-wrap:wrap;gap:28px;margin-top:26px}
+.stats div{border-top:2px solid var(--ink);padding-top:8px;min-width:110px}
+.stats b{display:block;font:700 30px/1.1 "Source Serif 4",Georgia,serif}
+.stats span{font-size:14px;color:var(--mute)}
+.hero svg{width:100%;height:auto}
+</style>
+<section class="hero band"><div class="wrap">
+  <div>
+    <h1>Material didáctico interactivo</h1>
+    <p>Animaciones de Electricidad y Química para proyectar en clase o estudiar desde el celular. Cada una muestra un concepto en movimiento, con lo que se puede ver y probar.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+  <svg viewBox="0 0 420 220" aria-hidden="true">
+    <g fill="none" stroke-width="3">
+      <path d="M0 110 Q35 40 70 110 T140 110 T210 110 T280 110 T350 110 T420 110" stroke="var(--el)"/>
+      <path d="M0 110 Q35 170 70 110 T140 110 T210 110 T280 110 T350 110 T420 110" stroke="var(--qu)" opacity=".85"/>
+      <path d="M0 110 Q35 70 70 110 T140 110 T210 110 T280 110 T350 110 T420 110" stroke="var(--acc)" opacity=".9"/>
+    </g>
+    <g fill="var(--bg)" stroke="var(--ink)" stroke-width="2">
+      <circle cx="70" cy="110" r="14"/><circle cx="210" cy="110" r="14"/><circle cx="350" cy="110" r="14"/>
+    </g>
+    <g fill="var(--ink)" font-family="Inter,sans-serif" font-size="13" text-anchor="middle">
+      <text x="70" y="114">e⁻</text><text x="210" y="114">V</text><text x="350" y="114">I</text>
+    </g>
+  </svg>
+</div></section>
+
+<style>
+.find{padding-block:22px;border-bottom:1px solid var(--rule)}
+.find .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.find input{flex:1 1 260px;min-height:46px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:16px Inter,sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--mute);font:14px Inter,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.count{font-size:14px;color:var(--mute);width:100%}
+</style>
+<section class="find band" aria-label="Buscar material"><div class="wrap">
+  <input id="q" type="search" placeholder="Buscar: ohm, electrones, iones, inercia…" aria-label="Buscar animaciones">
+  <div class="chips" id="lvl" role="group" aria-label="Filtrar por nivel"></div>
+  <div class="count" id="count" aria-live="polite"></div>
+</div></section>
+
+<style>
+.area{padding-block:40px 12px}
+.area>.wrap>h2{font-size:clamp(28px,3.4vw,38px);display:flex;align-items:baseline;gap:12px}
+.area>.wrap>h2 small{font:500 15px Inter,sans-serif;color:var(--mute)}
+.area>.wrap>p{color:var(--mute);margin:8px 0 0;max-width:70ch}
+.grp{margin-top:28px}
+.grp h3{font-size:20px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-top:16px}
+.card{position:relative;display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px;border:1px solid var(--rule);border-top:3px solid var(--c);border-radius:8px;background:var(--bg);transition:box-shadow .15s,transform .15s}
+.card:hover{box-shadow:0 6px 18px rgba(0,0,0,.08);transform:translateY(-2px)}
+.card h4{margin:0;font:600 18px/1.3 "Source Serif 4",Georgia,serif}
+.card h4 a{text-decoration:none}
+.card h4 a::after{content:'';position:absolute;inset:0}
+.card p{margin:0;font-size:15px}
+.card .use{font-size:14px;color:var(--mute)}
+.card .use b{color:var(--ink);font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.meta span{font-size:13px;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--mute)}
+.meta .lv{color:var(--ink);font-weight:600}
+.go{font-size:14px;font-weight:600;color:var(--c)}
+.empty{color:var(--mute);margin-top:16px}
+</style>
+<main>
+  <section class="area band" id="electricidad" style="--c:var(--el)"><div class="wrap">
+    <h2>Electricidad <small id="n-electricidad"></small></h2>
+    <p>De la carga eléctrica y el electrón libre hasta la ley de Ohm y los sistemas de potencia modernos.</p>
+    <div id="g-electricidad"></div>
+  </div></section>
+  <section class="area band" id="quimica" style="--c:var(--qu)"><div class="wrap">
+    <h2>Química <small id="n-quimica"></small></h2>
+    <p>Estructura atómica y formación de iones, la base para entender por qué un material conduce o aísla.</p>
+    <div id="g-quimica"></div>
+  </div></section>
+</main>
+
+<style>
+.res{padding-block:44px;margin-top:28px;background:var(--soft)}
+.res h2,.about h2{font-size:clamp(26px,3vw,34px)}
+.res .cards{margin-top:18px}
+.res .card{--c:var(--acc)}
+.about{padding-block:48px}
+.about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:40px}
+@media(max-width:820px){.about .wrap{grid-template-columns:minmax(0,1fr)}}
+.about p{margin:0 0 12px;max-width:62ch}
+.about ul{margin:0;padding-left:18px}.about li{margin:6px 0}
+footer{border-top:1px solid var(--rule);padding-block:24px;font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+</style>
+<section class="res band" id="recursos"><div class="wrap">
+  <h2>Recursos descargables</h2>
+  <div class="cards">
+    <article class="card">
+      <h4><a href="recursos/guia_grid_forming_grid_following.pdf" target="_blank" rel="noopener">Guía de estudio: Grid forming vs grid following</a></h4>
+      <p>Objetivos, conceptos clave, una actividad por cada paso de la animación, preguntas de repaso y respuestas.</p>
+      <div class="meta"><span class="lv">PDF</span><span>Avanzado</span><span>Acompaña la animación</span></div>
+      <span class="go">Descargar guía →</span>
+    </article>
+    <article class="card" style="border-style:dashed">
+      <h4>Próximas guías</h4>
+      <p>Se irán sumando guías para las demás animaciones, con ejercicios resueltos.</p>
+    </article>
+  </div>
+</div></section>
+
+<section class="about band" id="sobre-mi"><div class="wrap">
+  <h2>Sobre este sitio</h2>
+  <div>
+    <p>Soy la Ing. Veronica Mendoza. Reúno acá animaciones para enseñar Ingeniería Eléctrica y Química, para que los conceptos que cuestan imaginar se puedan ver en movimiento.</p>
+    <ul>
+      <li><b>En el aula:</b> abrilas en pantalla completa y proyectalas mientras explicás.</li>
+      <li><b>Para estudiar:</b> funcionan en el celular y no necesitan instalar nada.</li>
+      <li><b>Para compartir:</b> cada animación tiene su propio enlace.</li>
+    </ul>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <span>Material educativo interactivo · Ing. Veronica Mendoza</span>
+</div></footer>
+
+<script>
+{
+// 📌 LISTA DE ANIMACIONES — para sumar una, agregá un objeto al final de la lista.
+// materia: "electricidad" o "quimica" · grupo: subtítulo donde aparece · nivel: Introductorio, Intermedio o Avanzado
+const animaciones = [
+  { nombre: "Carga eléctrica y electrones", archivo: "carga_electrica.html", materia: "electricidad", grupo: "Carga eléctrica y campo", nivel: "Introductorio",
+    descripcion: "Conversión interactiva entre número de electrones (N) y carga eléctrica (Q), con la acumulación de carga dibujada en un contenedor.",
+    clase: "Presentar el coulomb y practicar Q = N / 6,25×10¹⁸.", tags: ["carga", "electrones", "coulomb"] },
+  { nombre: "Atracción, repulsión y campo eléctrico", archivo: "cargas_campos.html", materia: "electricidad", grupo: "Carga eléctrica y campo", nivel: "Introductorio",
+    descripcion: "Cargas opuestas que se atraen, iguales que se repelen, y el campo eléctrico entre dos superficies cargadas con un electrón libre moviéndose en él (figuras 2-5 y 2-6).",
+    clase: "Introducir fuerza entre cargas y líneas de campo.", tags: ["cargas", "atracción", "repulsión", "campo eléctrico"] },
+  { nombre: "Conductores y aislantes: capa de valencia", archivo: "comparacion_atomos.html", materia: "electricidad", grupo: "Conductores y aislantes", nivel: "Introductorio",
+    descripcion: "Modelo de Bohr del cobre, el aluminio y el azufre: la cantidad de electrones en la capa de valencia explica por qué unos conducen y otros aíslan.",
+    clase: "Relacionar estructura atómica con conductividad.", tags: ["conductores", "aislantes", "valencia", "cobre"] },
+  { nombre: "Conductor vs aislante: flujo de electrones", archivo: "flujo_electrones.html", materia: "electricidad", grupo: "Conductores y aislantes", nivel: "Introductorio",
+    descripcion: "Qué pasa dentro del material al aplicar voltaje: en el cobre los electrones libres se mueven y hay corriente; en el azufre quedan atrapados.",
+    clase: "Mostrar qué es la corriente a nivel atómico.", tags: ["electrones libres", "corriente", "conductores", "aislantes"] },
+  { nombre: "Diferencia de potencial (versión clara)", archivo: "diferencia_potencial2.html", materia: "electricidad", grupo: "Tensión y ley de Ohm", nivel: "Introductorio",
+    descripcion: "Dos cuerpos a 12 V y 5 V: los electrones circulan del de mayor carga al de menor y la diferencia ΔV = 7 V impulsa la corriente.",
+    clase: "Definir tensión como diferencia de potencial.", tags: ["tensión", "potencial", "voltaje"] },
+  { nombre: "Diferencia de potencial (fondo oscuro)", archivo: "diferencia_potencial.html", materia: "electricidad", grupo: "Tensión y ley de Ohm", nivel: "Introductorio",
+    descripcion: "La misma idea de la versión clara, con fondo oscuro y alto contraste.",
+    clase: "Proyectar en aulas con mucha luz o pantallas débiles.", tags: ["tensión", "potencial", "voltaje"] },
+  { nombre: "Ley de Ohm: proporcionalidad", archivo: "proporcionalida.html", materia: "electricidad", grupo: "Tensión y ley de Ohm", nivel: "Intermedio",
+    descripcion: "V = I·R en tres modos: variá V, I o R manteniendo las otras fijas y observá la proporcionalidad directa e inversa.",
+    clase: "Trabajar la ley de Ohm antes de resolver circuitos.", tags: ["ley de Ohm", "tensión", "corriente", "resistencia"] },
+  { nombre: "Grid forming vs grid following", archivo: "grid_forming_grid_following.html", materia: "electricidad", grupo: "Sistemas de potencia", nivel: "Avanzado",
+    descripcion: "Red de 132 kV animada en 7 pasos: potencia, corriente, tensión e inercia circulando por cada línea, red débil, perturbación y arranque en negro.",
+    clase: "Discutir la integración de renovables y la estabilidad de la red.", tags: ["inversores", "grid forming", "inercia", "renovables"] },
+  { nombre: "Modelo atómico de Bohr", archivo: "modelo_atomico.html", materia: "quimica", grupo: "Estructura atómica", nivel: "Introductorio",
+    descripcion: "Estructura del hidrógeno y del helio: núcleo con protones y neutrones y electrones en órbitas (figura 2-2).",
+    clase: "Introducir protones, neutrones y electrones.", tags: ["átomo", "Bohr", "electrones"] },
+  { nombre: "Formación de iones: HCl", archivo: "iones.html", materia: "quimica", grupo: "Iones y enlaces", nivel: "Introductorio",
+    descripcion: "Del hidrógeno y el cloro neutros al cloruro de hidrógeno y su separación en iones H⁺ y Cl⁻ (figura 2-7).",
+    clase: "Explicar carga positiva y negativa con un ejemplo concreto.", tags: ["iones", "enlace", "HCl"] }
+];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const NIV=['Todos','Introductorio','Intermedio','Avanzado'];
+let lvl='Todos';
+
+$('stats').innerHTML=[[animaciones.length,'animaciones'],[animaciones.filter(a=>a.materia==='electricidad').length,'de electricidad'],[animaciones.filter(a=>a.materia==='quimica').length,'de química']]
+  .map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
+$('lvl').innerHTML=NIV.map(n=>`<button aria-pressed="${n===lvl}" data-n="${n}">${n}</button>`).join('');
+
+function card(a){return `<article class="card">
+  <h4><a href="${esc(a.archivo)}">${esc(a.nombre)}</a></h4>
+  <p>${esc(a.descripcion)}</p>
+  ${a.clase?`<div class="use"><b>En clase:</b> ${esc(a.clase)}</div>`:''}
+  <div class="meta">${a.nivel?`<span class="lv">${esc(a.nivel)}</span>`:''}${(a.tags||[]).map(t=>`<span>#${esc(t)}</span>`).join('')}</div>
+  <span class="go">Abrir animación →</span></article>`;}
+
+function render(){
+  const q=norm($('q').value.trim());
+  const ok=a=>(lvl==='Todos'||a.nivel===lvl)&&(!q||norm([a.nombre,a.descripcion,a.clase||'',...(a.tags||[])].join(' ')).includes(q));
+  let total=0;
+  ['electricidad','quimica'].forEach(m=>{
+    const list=animaciones.filter(a=>a.materia===m&&ok(a));total+=list.length;
+    const groups=[...new Set(list.map(a=>a.grupo||'Otras'))];
+    $('g-'+m).innerHTML=list.length?groups.map(g=>`<div class="grp"><h3>${esc(g)}</h3><div class="cards">${list.filter(a=>(a.grupo||'Otras')===g).map(card).join('')}</div></div>`).join(''):'<p class="empty">No hay animaciones que coincidan con la búsqueda.</p>';
+    $('n-'+m).textContent=list.length+(list.length===1?' animación':' animaciones');
+  });
+  $('count').textContent=q||lvl!=='Todos'?`${total} de ${animaciones.length} animaciones`:'';
+}
+$('q').addEventListener('input',render);
+$('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lvl=b.dataset.n;[...$('lvl').children].forEach(x=>x.setAttribute('aria-pressed',x===b));render();});
+render();
+}
+</script>
 </body>
 </html>
