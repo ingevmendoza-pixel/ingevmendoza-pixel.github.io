@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estabilidad transitoria: falla y sincronismo</title>
+<meta name="claude:search" content="Animación guiada paso a paso de la estabilidad transitoria de un generador conectado a una barra infinita por dos líneas: falla, aceleración, despeje, frenado y oscilación. Incluye el criterio de igualdad de áreas, la analogía de la bolita en el terreno, casos estable, críticamente estable e inestable, y un modo libre con tiempo de despeje, carga e inercia.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1c33;--panel:#16284a;--ink:#eef2fa;--mute:#a9b8d4;--line:#2b4575;--pre:#8fa6cc;--fault:#ff7a66;--post:#52d6ff;--gold:#ffc24a;--ok:#5fe0a8;--bad:#ff8f84;--okbg:#12392f;--badbg:#472427}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Instrument Sans",system-ui,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:1120px;margin:0 auto;padding:26px 16px 56px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0;line-height:1.15}
+h1{font-size:clamp(1.8rem,4.6vw,2.7rem);max-width:24ch}
+.lead{color:var(--mute);max-width:60ch;margin:10px 0 18px}
+#steps{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;margin:0 0 10px;list-style:none;scrollbar-width:thin}
+#steps li{flex:0 0 auto}
+.st{font:inherit;font-size:.85rem;display:flex;align-items:center;gap:7px;padding:5px 11px 5px 6px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer;white-space:nowrap}
+.st b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--line);color:var(--ink);font-size:.75rem}
+.st.done b{background:var(--pre);color:#0f1c33}
+.st.on{border-color:var(--gold);color:var(--ink)}.st.on b{background:var(--gold);color:#1b2233}
+.st:focus-visible,.btn:focus-visible,input:focus-visible+span,input[type=range]:focus-visible{outline:2px solid var(--post);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:14px;align-items:start}
+.leftcol{display:grid;gap:14px;min-width:0}
+@media(min-width:901px){.side{position:sticky;top:10px}}
+@media(max-width:900px){.stage{grid-template-columns:1fr}.side{order:-1}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+canvas{display:block;width:100%}
+.fig{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 6px}
+#c1{grid-area:1/1;height:clamp(250px,32vw,350px)}#c6{grid-area:1/2;height:clamp(250px,32vw,350px)}
+#c5{grid-area:2/1;height:clamp(190px,22vw,240px)}#c4{grid-area:2/2;height:clamp(190px,22vw,240px)}
+@media(max-width:700px){.fig{grid-template-columns:1fr}#c1,#c6,#c5,#c4{grid-area:auto}#c1{height:300px}#c6{height:230px}#c5{height:260px}#c4{height:230px}}
+#c3{height:210px}
+.ballcard h3{font-size:1.05rem}.cap{margin:2px 0 8px;font-size:.88rem;color:var(--mute);min-height:1.5em}
+#net{width:100%;height:auto;display:block;margin-bottom:6px}
+#ntitle{font-size:1.45rem;margin:4px 0 8px}
+#ntext{margin:0;max-width:52ch}
+.key{margin:12px 0 0;padding:8px 12px;border-left:3px solid var(--gold);background:rgba(255,194,74,.09);font-family:Fraunces,Georgia,serif;font-size:1.05rem}
+.key:empty{display:none}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{font:inherit;font-size:.92rem;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--ink)}.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--gold);color:#1b2233;border-color:var(--gold);font-weight:600}
+.btn[hidden]{display:none}
+#free{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}#free[hidden]{display:none}
+.ctl{margin-bottom:10px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-size:.9rem}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;color:var(--gold)}
+input[type=range]{width:100%;accent-color:var(--gold)}
+fieldset.seg{border:0;padding:0;margin:10px 0}fieldset.seg legend{font-size:.9rem;padding:0;margin-bottom:6px}
+.seg label{display:inline-block;margin:0 6px 6px 0;position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0}
+.seg span{display:block;padding:6px 11px;border:1px solid var(--line);border-radius:8px;font-size:.85rem;cursor:pointer}
+.seg input:checked+span{border-color:var(--gold);background:rgba(255,194,74,.14)}
+#verdict{padding:10px 12px;border-radius:8px;font-weight:600;margin:10px 0;font-size:.95rem}
+#verdict span{display:block;font-weight:400;font-size:.88rem;color:var(--ink)}
+#verdict.ok{background:var(--okbg);color:var(--ok)}#verdict.bad{background:var(--badbg);color:var(--bad)}
+.scrub{display:flex;gap:10px;align-items:center;margin-top:10px}.scrub output{min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:.85rem;color:var(--mute);margin-top:26px;max-width:80ch}
+</style></head><body>
+<a href="index.html" id="volver-material" style="position:relative;z-index:99999;display:inline-flex;margin:0 0 12px;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#ffffff;color:#111827;font:600 14px/1 system-ui,-apple-system,'Segoe UI',sans-serif;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.25)">&larr; Volver al material</a><div class="wrap">
+<h1>¿Qué le pasa a un generador cuando hay un cortocircuito?</h1>
+<p class="lead">Recorre la historia paso a paso. Cada etapa se anima sola y puedes repetirla. Al final, experimenta tú.</p>
+<ol id="steps" aria-label="Etapas"></ol>
+
+<div class="stage">
+ <div class="leftcol">
+  <section class="card"><div class="fig">
+   <canvas id="c1" role="img" aria-label="Potencia eléctrica contra ángulo, con las áreas de aceleración y frenado"></canvas>
+   <canvas id="c6" role="img" aria-label="Potencia eléctrica en función del tiempo"></canvas>
+   <canvas id="c5" role="img" aria-label="Ángulo del rotor en función del tiempo, con el tiempo hacia abajo"></canvas>
+   <canvas id="c4" role="img" aria-label="Posición angular del rotor respecto de la red"></canvas>
+  </div></section>
+  <section class="card ballcard"><h3>La analogía: una bolita en el terreno</h3><p class="cap" id="cap3"></p><canvas id="c3" role="img" aria-label="Bolita rodando sobre un terreno que representa la energía"></canvas></section>
+ </div>
+ <aside class="card side">
+  <svg id="net" viewBox="0 0 500 136" role="img" aria-label="Diagrama unifilar del sistema"></svg>
+  <div aria-live="polite"><h2 id="ntitle"></h2><p id="ntext"></p><p class="key" id="nkey"></p></div>
+  <div class="nav"><button class="btn" id="prev">Anterior</button><button class="btn" id="rep">Repetir etapa</button><button class="btn pri" id="next">Siguiente</button></div>
+  <div id="free" hidden>
+   <div class="ctl"><label for="f_tc">Tiempo que tarda la protección<output id="o_tc"></output></label><input type="range" id="f_tc" min="0" max="500" step="5"></div>
+   <div class="ctl"><label for="f_Pm">Carga del generador (Pm)<output id="o_Pm"></output></label><input type="range" id="f_Pm" min="0.2" max="1.3" step="0.01"></div>
+   <div class="ctl"><label for="f_H">Inercia (H)<output id="o_H"></output></label><input type="range" id="f_H" min="2" max="8" step="0.1"></div>
+   <fieldset class="seg"><legend>Dónde cae la falla</legend>
+    <label><input type="radio" name="loc" value="0"><span>Junto al generador</span></label>
+    <label><input type="radio" name="loc" value="50" checked><span>A mitad de línea</span></label>
+    <label><input type="radio" name="loc" value="90"><span>Lejos del generador</span></label></fieldset>
+   <div id="verdict"></div>
+   <div class="nav" style="margin-top:0"><button class="btn pri" id="fplay">Reproducir</button><button class="btn" id="freset">Reiniciar</button><button class="btn" id="fcrit">Ir al tiempo crítico</button></div>
+   <div class="scrub"><input type="range" id="f_t" min="0" max="3000" step="5" value="0" aria-label="Tiempo"><output id="o_t">0,00 s</output></div>
+  </div>
+ </aside>
+</div>
+<p class="note">Basado en la sección 13.1, «Una visión elemental de la estabilidad transitoria», y en el capítulo de estabilidad transitoria. Modelo clásico: tensión interna E′ constante, sin resistencias, sin regulación de velocidad y sin amortiguamiento. La analogía de la bolita usa U(δ) = −Pm·δ − Pmáx·cos δ, de modo que la fuerza sobre la bolita es Pm − Pe; su energía total vale cero durante todo el proceso y el generador es estable si la cima queda por encima de esa línea.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const T={pre:'#8fa6cc',fault:'#ff7a66',post:'#52d6ff',a1:'rgba(255,194,74,.46)',a2:'rgba(82,214,255,.34)',ink:'#eef2fa',mute:'#a9b8d4',grid:'#233a62',axis:'#6f86ad',bg:'#16284a',ok:'#5fe0a8',bad:'#ff8f84',gold:'#ffc24a'};
+const f2=(v,n=2)=>v.toFixed(n).replace('.',','),deg=v=>v*180/Math.PI,rad=v=>v*Math.PI/180;
+const TC_OK=250,TC_CRIT=345,TC_BAD=400;
+//SIM_START
+function sim(p){
+ const Pm=p.Pm,Ep=1.1,EB=1,Xd=.3,Xtr=.15,X1=.5,X2=.5,H=p.H,a=p.a/100,tc=p.tc/1000;
+ const k=2*Math.PI*50/(2*H),XG=Xd+Xtr,r={p:{...p},Pm,k};
+ const X0=XG+X1*X2/(X1+X2),X3=XG+X1;
+ r.P1=Ep*EB/X0;r.P3=Ep*EB/X3;r.P2=a===0?0:Ep*EB/(XG+X1+XG*X1/(a*X2));
+ r.ok=r.P1>Pm;if(!r.ok)return r;
+ r.d0=Math.asin(Pm/r.P1);r.noPost=r.P3<=Pm;
+ const N=3000,dt=.001,D=new Float32Array(N+1),W=new Float32Array(N+1);let d=r.d0,w=0;
+ for(let i=0;i<=N;i++){const pe=(i*dt<tc?r.P2:r.P3)*Math.sin(d);D[i]=d;W[i]=w;w+=k*(Pm-pe)*dt;d+=w*dt}
+ r.D=D;r.W=W;r.ic=Math.min(N,Math.round(p.tc));r.dcl=D[r.ic];
+ r.A1=Pm*(r.dcl-r.d0)+r.P2*(Math.cos(r.dcl)-Math.cos(r.d0));
+ r.Mx=new Float32Array(N+1);for(let i=0;i<=N;i++)r.Mx[i]=i<r.ic?D[i]:Math.max(i>r.ic?r.Mx[i-1]:0,D[i]);
+ r.stable=false;r.tcr=NaN;r.A2=0;r.imax=null;r.ig=null;
+ if(!r.noPost){
+  r.dmax=Math.PI-Math.asin(Pm/r.P3);r.ds=Math.asin(Pm/r.P3);
+  r.A2=r.dcl<r.dmax?r.P3*(Math.cos(r.dcl)-Math.cos(r.dmax))-Pm*(r.dmax-r.dcl):0;
+  r.stable=r.dcl<r.dmax&&r.A1<r.A2;
+  if(r.P3!==r.P2){const c=(Pm*(r.dmax-r.d0)-r.P2*Math.cos(r.d0)+r.P3*Math.cos(r.dmax))/(r.P3-r.P2);
+   if(c>=1)r.tcr=Infinity;else if(c<=-1)r.tcr=0;else{r.dcr=Math.acos(c);let x=r.d0,b=0,t=0;r.tcr=Infinity;
+    while(t<5){if(x>=r.dcr){r.tcr=t;break}b+=k*(Pm-r.P2*Math.sin(x))*.0005;x+=b*.0005;t+=.0005}}}
+  if(r.stable){for(let i=r.ic+1;i<=N;i++){if(W[i]<=0){r.imax=i;break}}
+   if(r.imax)for(let i=r.imax+1;i<=N;i++){if(W[i]>=0){r.ig=i;break}}}
+ }
+ return r}
+//SIM_END
+
+/* ---------- escenarios ---------- */
+const SIM={ok:sim({Pm:.8,H:5,a:50,tc:TC_OK}),crit:sim({Pm:.8,H:5,a:50,tc:TC_CRIT}),bad:sim({Pm:.8,H:5,a:50,tc:TC_BAD})};
+SIM.ok.win=2500;SIM.crit.win=3000;SIM.bad.win=2500;
+const F={Pm:.8,H:5,a:50,tc:TC_OK};SIM.free=sim(F);SIM.free.win=3000;
+let V={sc:'ok',ev:0,t:0,j:1},step=0,anim=null;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const evOf=(t,tc)=>t>=tc?2:1;
+
+/* ---------- guion ---------- */
+const TMAX=SIM.ok.imax||SIM.ok.ic+300;
+const STEPS=[
+{n:'Equilibrio',t:'Todo en equilibrio',x:'Un generador entrega potencia a la red a través de dos líneas. La turbina empuja con una potencia mecánica Pm y el generador entrega potencia eléctrica Pe, que depende del ángulo δ entre el rotor y la red. En el punto a las dos se igualan: el rotor gira justo a la velocidad de la red y no pasa nada.',k:'Pe = Pmáx · sen δ',sc:'ok',dur:0,play:p=>({ev:0,t:0})},
+{n:'Falla',t:'Cae un cortocircuito',x:'Una falla trifásica golpea la línea 2. La red entre el generador y la barra infinita cambia de golpe y Pe pasa a otra curva, mucho más baja. El ángulo no puede saltar, porque el rotor tiene inercia: el punto de operación baja de a a b sin moverse hacia los costados. Ahora la turbina empuja más de lo que el generador entrega.',k:'Pm > Pe',sc:'ok',dur:2200,play:p=>({ev:1,t:0,j:p})},
+{n:'Aceleración',t:'El rotor se acelera',x:'Mientras la falla siga, el rotor recibe más energía de la que entrega y gira más rápido que la red, así que δ crece (de b a c). Mira cómo la bolita rueda cuesta abajo: la energía cinética que gana es el área amarilla A₁.',k:'A₁ = energía ganada durante la falla',sc:'ok',dur:4200,play:p=>({ev:1,t:p*TC_OK})},
+{n:'Despeje',t:'La protección despeja la falla',x:'Los interruptores abren la línea 2 y queda solo la línea 1. La red es más débil que al comienzo, pero mucho mejor que con la falla: Pe salta de la curva baja a la curva posfalla, del punto c al d. Ahora Pe supera a Pm, y el terreno de la analogía cambió: apareció un valle con una cima.',k:'Pe > Pm',sc:'ok',dur:2200,play:p=>({ev:2,t:TC_OK,j:p})},
+{n:'Frenado',t:'El rotor frena',x:'Pe supera a Pm y el rotor pierde velocidad. Pero todavía va más rápido que la red, y por eso δ sigue creciendo (de d a e). La bolita sube por la ladera del valle y el área azul A₂ mide la energía que la red le va quitando. Cuando A₂ iguala a A₁, la velocidad vuelve a ser la de la red: el ángulo llegó a su máximo.',k:'A₂ = A₁',sc:'ok',dur:4500,play:p=>({ev:2,t:TC_OK+p*(TMAX-TC_OK)})},
+{n:'Oscilación',t:'Vuelve y oscila',x:'En e el rotor se detiene, pero Pe sigue siendo mayor que Pm y lo empuja de vuelta. Al pasar por f, donde Pe = Pm, lleva su máxima velocidad hacia atrás; después Pm vuelve a superar a Pe y lo frena hasta g, el otro extremo de la oscilación. Ahora las áreas que se igualan son A₃ y A₄, y el rotor oscila alrededor de f. Sin amortiguamiento no se detendría nunca; en un sistema real las oscilaciones se apagan en pocos segundos.',k:'A₃ = A₄: oscila alrededor de f',sc:'ok',dur:7500,play:p=>({ev:2,t:TMAX+p*(2500-TMAX)})},
+{n:'Al límite',t:'Críticamente estable',x:'Si la protección tarda un poco más, A₁ crece tanto que casi agota toda el área de frenado disponible: el punto e queda justo antes de δmax. Un poco más de tiempo y el caso sería inestable. Fíjate en la oscilación de vuelta: el rotor baja hasta ángulos negativos y, durante parte del recorrido, la potencia eléctrica es negativa. Es decir, la máquina consume potencia de la red.',k:'A₁ casi igual a A₂ máx.',sc:'crit',dur:11000,play:p=>{const t=p*2900;return{ev:evOf(t,TC_CRIT),t}}},
+{n:'Inestable',t:'¿Y si tarda demasiado?',x:'Ahora la falla se despeja aún más tarde. El rotor llega al despeje con tanta energía que A₁ supera a todo el A₂ disponible: la bolita pasa la cima y, más allá de δmax, Pe vuelve a quedar por debajo de Pm y el rotor se acelera otra vez. El ángulo crece sin freno, la potencia eléctrica oscila cada vez más rápido y el generador pierde el sincronismo. En la práctica una protección lo desconectaría.',k:'A₁ mayor que A₂ máx.: pérdida de sincronismo',sc:'bad',dur:9000,play:p=>{const t=p*2500;return{ev:evOf(t,TC_BAD),t}}},
+{n:'Experimenta',t:'Ahora experimenta tú',x:'Mueve el tiempo de despeje y mira cómo cambian las áreas y el recorrido de la bolita. Prueba también con más carga, menos inercia o una falla más cercana al generador: son los factores que más pesan sobre la estabilidad.',k:'',sc:'free',free:true}
+];
+
+/* ---------- utilidades de dibujo ---------- */
+function setup(c,x0,x1,y0,y1,m){const q=c.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1);c.width=Math.max(1,Math.round(q.width*dp));c.height=Math.max(1,Math.round(q.height*dp));const g=c.getContext('2d');g.setTransform(dp,0,0,dp,0,0);const W=q.width,H=q.height,p=m||{l:42,r:12,t:10,b:30};return{g,W,H,p,X:v=>p.l+(v-x0)/(x1-x0)*(W-p.l-p.r),Y:v=>H-p.b-(v-y0)/(y1-y0)*(H-p.t-p.b),x0,x1,y0,y1}}
+function txt(g,s,x,y,col,al,sz,wt,halo){g.font=`${wt||500} ${sz||13}px "Instrument Sans",system-ui,sans-serif`;g.textAlign=al||'left';g.textBaseline='alphabetic';if(halo!==false){g.lineWidth=4;g.lineJoin='round';g.strokeStyle=T.bg;g.strokeText(s,x,y)}g.fillStyle=col;g.fillText(s,x,y)}
+function axes2(P,xs,ys,xl,yl,sz){const{g,W,H,p}=P;sz=sz||11;g.lineWidth=1;g.strokeStyle=T.grid;
+ for(let x=Math.ceil(P.x0/xs-1e-9)*xs;x<=P.x1+1e-6;x+=xs){const X=P.X(x);g.beginPath();g.moveTo(X,p.t);g.lineTo(X,H-p.b);g.stroke();if(xl)txt(g,xl(x),X,H-p.b+15,T.mute,'center',sz,500,false)}
+ for(let y=Math.ceil(P.y0/ys-1e-9)*ys;y<=P.y1+1e-6;y+=ys){const Y=P.Y(y);g.beginPath();g.moveTo(p.l,Y);g.lineTo(W-p.r,Y);g.stroke();if(yl)txt(g,yl(y),p.l-6,Y+4,T.mute,'right',sz,500,false)}
+ g.strokeStyle=T.axis;g.lineWidth=1.6;
+ if(P.x0<=0&&P.x1>=0){g.beginPath();g.moveTo(P.X(0),p.t);g.lineTo(P.X(0),H-p.b);g.stroke()}
+ if(P.y0<=0&&P.y1>=0){g.beginPath();g.moveTo(p.l,P.Y(0));g.lineTo(W-p.r,P.Y(0));g.stroke()}}
+function curve(P,fn,a,b,col,wd,al){const g=P.g;g.save();g.globalAlpha=al;g.beginPath();for(let i=0;i<=140;i++){const x=a+(b-a)*i/140;g[i?'lineTo':'moveTo'](P.X(deg(x)),P.Y(fn(x)))}g.strokeStyle=col;g.lineWidth=wd;g.stroke();g.restore()}
+function shade(P,top,bot,a,b,col){if(b<=a)return;const g=P.g;g.beginPath();for(let i=0;i<=60;i++){const x=a+(b-a)*i/60;g[i?'lineTo':'moveTo'](P.X(deg(x)),P.Y(top(x)))}for(let i=60;i>=0;i--){const x=a+(b-a)*i/60;g.lineTo(P.X(deg(x)),P.Y(bot(x)))}g.closePath();g.fillStyle=col;g.fill()}
+function dot(g,X,Y,l,ox,oy,sz){g.beginPath();g.arc(X,Y,4,0,7);g.fillStyle=T.ink;g.fill();g.strokeStyle=T.bg;g.lineWidth=1.5;g.stroke();txt(g,l,X+ox,Y+oy,T.ink,'center',sz+1,700)}
+function stateOf(R,V){const i=Math.max(0,Math.min(3000,Math.floor(V.t))),ev=V.ev,j=V.j,d=R.D[i],w=R.W[i];
+ const pm=ev<=0?R.P1:ev===1?R.P1+(R.P2-R.P1)*j:R.P2+(R.P3-R.P2)*j;return{i,ev,j,d,w,pm,pe:pm*Math.sin(d),ret:!!(ev>=2&&R.imax&&i>R.imax)}}
+function ranges(R){if(R.rg)return R.rg;const win=R.win||3000;let dmin=1e9,pmin=0,pmax=Math.max(R.P1,R.P2,R.P3,R.Pm);
+ for(let k=0;k<=win;k++)dmin=Math.min(dmin,deg(R.D[k]));
+ const xmin=Math.min(0,Math.floor((dmin-10)/20)*20);
+ for(let x=xmin;x<=200;x+=2)pmin=Math.min(pmin,R.P3*Math.sin(rad(x)));
+ for(let x=0;x<=200;x+=2)pmin=Math.min(pmin,R.P2*Math.sin(rad(x)));
+ for(let k=0;k<=win;k++){const pe=(k<R.ic?R.P2:R.P3)*Math.sin(R.D[k]);pmin=Math.min(pmin,pe);pmax=Math.max(pmax,pe)}
+ return R.rg={xmin,ymin:pmin<-.005?pmin*1.15-.03:0,ymax:pmax*1.2}}
+function Uland(R,ev,j,x){const{Pm,P1,P2,P3,d0,dcl,A1}=R;
+ const Ua=-Pm*(x-d0)-P1*(Math.cos(x)-Math.cos(d0)),Uf=-Pm*(x-d0)-P2*(Math.cos(x)-Math.cos(d0));
+ if(ev<=0)return Ua;if(ev===1)return Ua+(Uf-Ua)*j;
+ const Up=-Pm*(x-dcl)-P3*(Math.cos(x)-Math.cos(dcl))-A1;return Uf+(Up-Uf)*j}
+function lyRange(R){if(R.ly)return R.ly;let lo=0,hi=0;for(let x=-20;x<=200;x+=2){const v=rad(x);for(const e of[0,1,2]){const u=Uland(R,e,1,v);lo=Math.min(lo,u);hi=Math.max(hi,u)}}const pad=(hi-lo)*.08;return R.ly=[lo-pad,hi+pad+.05]}
+const yStep=rg=>(rg.ymax-rg.ymin)>2.4?.5:.25;
+
+/* ---------- P contra δ ---------- */
+function drawMain(R,V,S){
+ const c=$('c1');
+ if(!R.ok){const P=setup(c,0,1,0,1);txt(P.g,'Pm es demasiado alta: ni antes de la falla puede entregarse',P.W/2,P.H/2-8,T.bad,'center',13,500,false);txt(P.g,'(máx. '+f2(R.P1)+' p.u.)',P.W/2,P.H/2+12,T.bad,'center',13,500,false);return}
+ const rg=ranges(R),{Pm,P1,P2,P3,d0,dcl}=R,{ev,j,i,d,w,pe,ret}=S;
+ const P=setup(c,rg.xmin,200,rg.ymin,rg.ymax,{l:44,r:10,t:24,b:30}),g=P.g,sz=P.W<420?11:13;
+ axes2(P,40,yStep(rg),x=>x+'°',y=>f2(y),sz-1);
+ txt(g,'Pe contra el ángulo δ',P.p.l+4,15,T.mute,'left',sz,600,false);
+ if(!ret){
+  if(ev>=1)shade(P,()=>Pm,x=>P2*Math.sin(x),d0,ev>=2?dcl:d,T.a1);
+  if(ev>=2&&!R.noPost){const lim=Math.min(R.Mx[i],R.dmax);if(lim>dcl)shade(P,x=>P3*Math.sin(x),()=>Pm,dcl,lim,T.a2)}
+ }else{const dm=R.Mx[i];shade(P,x=>P3*Math.sin(x),()=>Pm,R.ds,dm,T.a2);if(d<R.ds)shade(P,()=>Pm,x=>P3*Math.sin(x),d,R.ds,T.a1)}
+ const aPre=ev===0?1:ev===1?1-.55*j:ret?.18:.3,aF=ev===0?0:ev===1?j:ret?.12:1-.65*j,aP=ev>=2?j:0;
+ curve(P,x=>P1*Math.sin(x),0,Math.PI,T.pre,2,aPre);
+ if(aF>.02)curve(P,x=>P2*Math.sin(x),0,Math.PI,T.fault,2.6,aF);
+ if(aP>.02)curve(P,x=>P3*Math.sin(x),rad(rg.xmin),rad(200),T.post,2.8,aP);
+ const lab=(s,col,pk,al,below)=>{if(al<.3)return;g.save();g.globalAlpha=Math.min(1,al+.25);txt(g,s,P.X(90),P.Y(pk)+(below?19:-8),col,'center',sz-1,600);g.restore()};
+ lab('antes de la falla',T.pre,P1,aPre,false);lab('durante la falla',T.fault,P2,aF,P2>.25);lab('después de despejar',T.post,P3,aP,false);
+ g.save();g.strokeStyle=T.ink;g.setLineDash([7,5]);g.lineWidth=1.4;g.beginPath();g.moveTo(P.p.l,P.Y(Pm));g.lineTo(P.W-P.p.r,P.Y(Pm));g.stroke();g.restore();
+ txt(g,'Pm',P.W-P.p.r-4,P.Y(Pm)-6,T.ink,'right',sz,700);
+ const vl=(x,col,lab,al,dy)=>{g.save();g.strokeStyle=col;g.globalAlpha=.65;g.setLineDash([3,4]);g.lineWidth=1.2;g.beginPath();g.moveTo(P.X(deg(x)),P.p.t);g.lineTo(P.X(deg(x)),P.H-P.p.b);g.stroke();g.restore();txt(g,lab,P.X(deg(x))+(al==='right'?-4:4),dy,col,al,sz-1,600)};
+ if(!ret){vl(d0,T.mute,'δ₀','right',P.H-P.p.b-6);if(ev>=2)vl(dcl,T.fault,'δdesp','left',P.H-P.p.b-6)}
+ if(ev>=2&&!R.noPost)vl(R.dmax,T.bad,'δmax','left',P.p.t+14);
+ const Y3=x=>P3*Math.sin(x);
+ if(!ret){
+  dot(g,P.X(deg(d0)),P.Y(Pm),'a',-11,-7,sz);
+  if(ev>=1&&(ev>1||j>.85))dot(g,P.X(deg(d0)),P.Y(P2*Math.sin(d0)),'b',-11,15,sz);
+  if(ev>=2||(ev===1&&i>0&&i>=R.ic))dot(g,P.X(deg(dcl)),P.Y(P2*Math.sin(dcl)),'c',9,17,sz);
+  if(ev>=2&&j>.85)dot(g,P.X(deg(dcl)),P.Y(Y3(dcl)),'d',-10,-8,sz);
+ }
+ if(ev>=2&&R.imax&&i>=R.imax){const dm=R.Mx[i];dot(g,P.X(deg(dm)),P.Y(Y3(dm)),'e',9,-9,sz)}
+ if(ret)dot(g,P.X(deg(R.ds)),P.Y(Pm),'f',0,19,sz);
+ if(ev>=2&&R.ig&&i>=R.ig){const dg=R.D[R.ig];dot(g,P.X(deg(dg)),P.Y(Y3(dg)),'g',-11,15,sz)}
+ if(ev>=1&&!ret){const mid=ev>=2?(d0+dcl)/2:(d0+d)/2;if(P.X(deg(ev>=2?dcl:d))-P.X(deg(d0))>26)txt(g,'A₁',P.X(deg(mid)),P.Y((Pm+P2*Math.sin(mid))/2)+5,T.gold,'center',sz+2,700)}
+ if(ev>=2&&!R.noPost&&!ret){const lim=Math.min(R.Mx[i],R.dmax);if(lim>dcl){const mid=(dcl+lim)/2,yt=Y3(mid);if(P.X(deg(lim))-P.X(deg(dcl))>26&&Math.abs(P.Y(yt)-P.Y(Pm))>16)txt(g,'A₂',P.X(deg(mid)),P.Y((Pm+yt)/2)+5,T.post,'center',sz+2,700)}}
+ if(ret){const dm=R.Mx[i],mid=(R.ds+dm)/2;if(P.X(deg(dm))-P.X(deg(R.ds))>26)txt(g,'A₄',P.X(deg(mid)),P.Y((Pm+Y3(mid))/2)+5,T.post,'center',sz+2,700);
+  if(d<R.ds){const m2=(d+R.ds)/2;if(P.X(deg(R.ds))-P.X(deg(d))>24&&Math.abs(P.Y(Y3(m2))-P.Y(Pm))>14)txt(g,'A₃',P.X(deg(m2)),P.Y((Pm+Y3(m2))/2)+5,T.gold,'center',sz+2,700)}}
+ const dd=Math.max(rg.xmin,Math.min(200,deg(d))),X=P.X(dd),Ye=Math.max(P.p.t,Math.min(P.H-P.p.b,P.Y(pe))),Ym=P.Y(Pm);
+ if(ev>=1&&Math.abs(Ye-Ym)>8){const col=pe<Pm?T.gold:T.post;g.strokeStyle=col;g.lineWidth=2.5;g.beginPath();g.moveTo(X,Ye);g.lineTo(X,Ym);g.stroke();
+  const right=X<P.W-170;let s;
+  if(pe<Pm)s=w>.03?'Pm > Pe: acelera':w<-.03?'Pm > Pe: frena el regreso':'Pm > Pe: empuja hacia adelante';
+  else s=w>.03?'Pe > Pm: frena':w<-.03?'Pe > Pm: lo empuja de vuelta':'Pe > Pm: empuja hacia atrás';
+  txt(g,s,X+(right?12:-12),(Ye+Ym)/2+4,col,right?'left':'right',sz-1,600)}
+ g.beginPath();g.arc(X,Ye,7,0,7);g.fillStyle=T.ink;g.fill();g.strokeStyle=T.bg;g.lineWidth=2.5;g.stroke();
+ if(deg(d)>200)txt(g,'sigue girando',P.W-P.p.r-4,P.H-P.p.b-8,T.bad,'right',sz,600)}
+
+/* ---------- P en el tiempo ---------- */
+function drawPe(R,V,S){
+ const c=$('c6');if(!R.ok||!S){setup(c,0,1,0,1);return}
+ const rg=ranges(R),win=(R.win||3000)/1000,{Pm}=R,{ev,i,j}=S,P=setup(c,-.12,win,rg.ymin,rg.ymax,{l:8,r:10,t:24,b:30}),g=P.g,sz=P.W<300?10:12;
+ axes2(P,.5,yStep(rg),x=>f2(x,1),null,sz-1);
+ txt(g,'Pe en el tiempo (s)',P.p.l+6,15,T.mute,'left',sz+1,600,false);
+ g.save();g.strokeStyle=T.ink;g.setLineDash([7,5]);g.lineWidth=1.4;g.beginPath();g.moveTo(P.p.l,P.Y(Pm));g.lineTo(P.W-P.p.r,P.Y(Pm));g.stroke();g.restore();
+ const seg=(pts,col)=>{g.beginPath();pts.forEach(([x,y],k)=>g[k?'lineTo':'moveTo'](P.X(x),P.Y(y)));g.strokeStyle=col;g.lineWidth=2.6;g.lineJoin='round';g.stroke()};
+ const pf=k=>R.P2*Math.sin(R.D[k]),pp=k=>R.P3*Math.sin(R.D[k]),ic=R.ic;
+ seg([[-.12,Pm],[0,Pm]],T.pre);
+ if(ev>=1){
+  const fe=Math.min(i,ic);const A=[[0,Pm]];for(let k=0;k<fe;k+=2)A.push([k/1000,pf(k)]);
+  if(ev===1)A.push([i/1000,S.pe]);else A.push([ic/1000,pf(ic)]);seg(A,T.fault);
+  if(ev>=2){const B=[[ic/1000,pf(ic)]];
+   if(i<=ic)B.push([ic/1000,S.pe]);else{B.push([ic/1000,pp(ic)]);for(let k=ic+1;k<i;k+=2)B.push([k/1000,pp(k)]);B.push([i/1000,S.pe])}
+   seg(B,T.post)}}
+ dot(g,P.X(-.06),P.Y(Pm),'a',-2,-9,sz);
+ if(ev>=1&&(ev>1||j>.85))dot(g,P.X(0),P.Y(pf(0)),'b',12,6,sz);
+ if(ev>=2||(ev===1&&i>0&&i>=ic))dot(g,P.X(ic/1000),P.Y(pf(ic)),'c',0,18,sz);
+ if(ev>=2&&j>.85)dot(g,P.X(ic/1000),P.Y(pp(ic)),'d',-10,-7,sz);
+ if(ev>=2&&R.imax&&i>=R.imax)dot(g,P.X(R.imax/1000),P.Y(pp(R.imax)),'e',0,-10,sz);
+ if(ev>=2&&R.ig&&i>=R.ig)dot(g,P.X(R.ig/1000),P.Y(pp(R.ig)),'g',0,18,sz);
+ const Yc=Math.max(P.p.t,Math.min(P.H-P.p.b,P.Y(S.pe)));g.beginPath();g.arc(P.X(i/1000),Yc,5.5,0,7);g.fillStyle=T.ink;g.fill();g.strokeStyle=T.bg;g.lineWidth=2;g.stroke()}
+
+/* ---------- δ en el tiempo (tiempo hacia abajo) ---------- */
+function drawTime(R,V,S){
+ const c=$('c5');if(!R.ok||!S){setup(c,0,1,0,1);return}
+ const rg=ranges(R),win=(R.win||3000)/1000,P=setup(c,rg.xmin,200,win,0,{l:44,r:10,t:24,b:8}),g=P.g,{ev,i,d}=S,sz=P.W<300?10:11;
+ g.lineWidth=1;g.strokeStyle=T.grid;
+ for(let x=Math.ceil(rg.xmin/40)*40;x<=200;x+=40){const X=P.X(x);g.beginPath();g.moveTo(X,P.p.t);g.lineTo(X,P.H-P.p.b);g.stroke()}
+ for(let t=0;t<=win+1e-6;t+=.5){const Y=P.Y(t);g.beginPath();g.moveTo(P.p.l,Y);g.lineTo(P.W-P.p.r,Y);g.stroke();txt(g,f2(t,1),P.p.l-6,Y+4,T.mute,'right',sz,500,false)}
+ g.strokeStyle=T.axis;g.lineWidth=1.6;g.beginPath();g.moveTo(P.p.l,P.p.t);g.lineTo(P.W-P.p.r,P.p.t);g.stroke();
+ if(rg.xmin<0){g.beginPath();g.moveTo(P.X(0),P.p.t);g.lineTo(P.X(0),P.H-P.p.b);g.stroke()}
+ txt(g,'δ en el tiempo (s hacia abajo)',P.p.l+4,15,T.mute,'left',sz+1,600,false);
+ const vl=(x,col)=>{g.save();g.strokeStyle=col;g.globalAlpha=.6;g.setLineDash([3,4]);g.beginPath();g.moveTo(P.X(deg(x)),P.p.t);g.lineTo(P.X(deg(x)),P.H-P.p.b);g.stroke();g.restore()};
+ vl(R.d0,T.mute);if(ev>=2){vl(R.dcl,T.fault);if(!R.noPost)vl(R.dmax,T.bad)}
+ if(ev>=2){const Y=P.Y(R.p.tc/1000);g.save();g.strokeStyle=T.fault;g.globalAlpha=.7;g.setLineDash([3,4]);g.beginPath();g.moveTo(P.p.l,Y);g.lineTo(P.W-P.p.r,Y);g.stroke();g.restore();txt(g,'despeje',P.W-P.p.r-3,Y-4,T.fault,'right',sz,600)}
+ const ie=Math.min(i,Math.round(win*1000)),px=k=>P.X(Math.max(rg.xmin,Math.min(200,deg(R.D[k]))));
+ const path=(a,b,col)=>{if(b<a)return;g.beginPath();for(let k=a;k<=b;k+=3)g[k===a?'moveTo':'lineTo'](px(k),P.Y(k/1000));g.lineTo(px(b),P.Y(b/1000));g.strokeStyle=col;g.lineWidth=2.6;g.lineJoin='round';g.stroke()};
+ path(0,Math.min(ie,R.ic),T.fault);if(ie>R.ic)path(R.ic,ie,T.post);
+ g.beginPath();g.arc(px(ie),P.Y(ie/1000),5.5,0,7);g.fillStyle=T.ink;g.fill();g.strokeStyle=T.bg;g.lineWidth=2;g.stroke()}
+
+/* ---------- analogía de la bolita ---------- */
+function drawBall(R,V,S){
+ const c=$('c3');if(!R.ok||!S){setup(c,0,1,0,1);return}
+ const[lo,hi]=lyRange(R),P=setup(c,-20,200,lo,hi,{l:10,r:10,t:16,b:14}),g=P.g,{ev,j,d,w}=S,U=x=>Uland(R,ev,j,x);
+ const col=ev===0?T.pre:ev===1?T.fault:T.post;
+ g.beginPath();for(let k=0;k<=110;k++){const x=-20+2*k;g[k?'lineTo':'moveTo'](P.X(x),P.Y(U(rad(x))))}
+ g.strokeStyle=col;g.lineWidth=2.8;g.stroke();g.lineTo(P.X(200),P.H);g.lineTo(P.X(-20),P.H);g.closePath();g.fillStyle=col+'2e';g.fill();
+ g.save();g.strokeStyle=T.ink;g.setLineDash([6,5]);g.lineWidth=1.3;g.beginPath();g.moveTo(P.p.l,P.Y(0));g.lineTo(P.W-P.p.r,P.Y(0));g.stroke();g.restore();
+ txt(g,'energía total de la bolita',P.p.l+2,P.Y(0)-6,T.ink,'left',12,500);
+ if(ev>=2&&!R.noPost){const X=P.X(deg(R.dmax)),Y=P.Y(U(R.dmax));g.beginPath();g.arc(X,Y,4,0,7);g.fillStyle=T.bad;g.fill();txt(g,'cima',X,Y-9,T.bad,'center',12,600)}
+ const X=P.X(Math.max(-20,Math.min(200,deg(d)))),Y=Math.max(P.p.t,Math.min(P.H-P.p.b,P.Y(U(d))));
+ g.beginPath();g.arc(X,Y-8,8,0,7);g.fillStyle=w>.03?T.gold:w<-.03?T.post:T.ink;g.fill();g.strokeStyle=T.bg;g.lineWidth=2;g.stroke()}
+
+/* ---------- rotor frente a la red ---------- */
+function drawRotor(R,V,S){
+ const c=$('c4');if(!R.ok||!S){setup(c,0,1,0,1);return}
+ const P=setup(c,0,1,0,1,{l:0,r:0,t:0,b:0}),g=P.g,W=P.W,H=P.H,cx=W*.34,cy=H*.5+8,r=Math.min(W*.27,H*.33),{d,w}=S;
+ txt(g,'El rotor frente a la red',6,15,T.mute,'left',W<300?11:12,600,false);
+ g.strokeStyle=T.grid;g.lineWidth=1.2;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();
+ g.setLineDash([4,4]);g.strokeStyle=T.mute;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+r*Math.cos(R.d0),cy-r*Math.sin(R.d0));g.stroke();g.setLineDash([]);
+ const arrow=(x,y,col,wd)=>{const a=Math.atan2(y-cy,x-cx);g.strokeStyle=col;g.fillStyle=col;g.lineWidth=wd;g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.stroke();g.beginPath();g.moveTo(x,y);g.lineTo(x-11*Math.cos(a-.4),y-11*Math.sin(a-.4));g.lineTo(x-11*Math.cos(a+.4),y-11*Math.sin(a+.4));g.closePath();g.fill()};
+ arrow(cx+r,cy,T.pre,3);txt(g,'red',cx+r+8,cy+5,T.pre,'left',13,600);
+ g.strokeStyle=T.mute;g.lineWidth=1.5;g.beginPath();g.arc(cx,cy,r*.42,0,-d,true);g.stroke();
+ const col=w>.03?T.gold:w<-.03?T.post:T.ink,tx=cx+r*Math.cos(d),ty=cy-r*Math.sin(d);arrow(tx,ty,col,4);
+ txt(g,'rotor',tx+(Math.cos(d)>=0?10:-10),ty+(Math.sin(d)>=0?-8:16),col,Math.cos(d)>=0?'left':'right',13,600);
+ txt(g,'δ = '+f2(deg(d),1)+'°',8,H-26,T.ink,'left',15,700);
+ const sl=w/(2*Math.PI),s=Math.abs(sl)<.02?'gira igual que la red':'gira '+f2(Math.abs(sl),2)+' Hz '+(sl>0?'más rápido':'más lento')+' que la red';
+ txt(g,s,8,H-8,col,'left',W<300?11:12.5,500)}
+
+/* ---------- unifilar ---------- */
+function drawNet(R,V,S){
+ const ev=V.ev,a=(R.p.a||0)/100,fx=190+a*250,pe=S?S.pe:0,j=V.j;
+ const l2=ev>=2?`stroke="${T.mute}" stroke-dasharray="5 5" opacity=".6"`:`stroke="${ev===1?T.fault:T.ink}"`;
+ const brk=x=>ev>=2?`<rect x="${x-6}" y="91" width="12" height="14" fill="none" stroke="${T.bad}" stroke-width="2" transform="rotate(30 ${x} 98)"/>`:`<rect x="${x-5}" y="93" width="10" height="10" fill="${ev===1?T.fault:T.ink}"/>`;
+ const pc=ev===1?T.gold:ev===2?T.post:T.ink;
+ $('net').innerHTML=`<circle cx="30" cy="60" r="18" fill="none" stroke="${T.ink}" stroke-width="2"/><text x="30" y="66" text-anchor="middle" fill="${T.ink}" font-size="16">G</text>
+ <line x1="48" y1="60" x2="78" y2="60" stroke="${T.ink}" stroke-width="2"/><circle cx="87" cy="60" r="9" fill="none" stroke="${T.ink}" stroke-width="2"/><circle cx="99" cy="60" r="9" fill="none" stroke="${T.ink}" stroke-width="2"/>
+ <line x1="108" y1="60" x2="150" y2="60" stroke="${T.ink}" stroke-width="2"/><line x1="150" y1="22" x2="150" y2="98" stroke="${T.ink}" stroke-width="5"/>
+ <line x1="150" y1="22" x2="450" y2="22" stroke="${T.ink}" stroke-width="2.5"/><line x1="150" y1="98" x2="450" y2="98" stroke-width="2.5" ${l2}/>
+ ${brk(175)}${brk(425)}
+ <line x1="450" y1="12" x2="450" y2="108" stroke="${T.ink}" stroke-width="5"/>${[0,1,2,3,4,5,6,7,8].map(k=>`<line x1="450" y1="${16+k*11}" x2="462" y2="${6+k*11}" stroke="${T.ink}"/>`).join('')}
+ <text x="300" y="14" text-anchor="middle" fill="${T.mute}" font-size="12">Línea 1</text>
+ <text x="300" y="88" text-anchor="middle" fill="${ev>=2?T.bad:T.mute}" font-size="12">Línea 2${ev>=2?' (desconectada)':''}</text>
+ <text x="300" y="58" text-anchor="middle" fill="${pc}" font-size="13" font-weight="600">Pe = ${f2(pe)} p.u.</text>
+ <text x="456" y="130" text-anchor="end" fill="${T.mute}" font-size="12">barra infinita</text><text x="30" y="96" text-anchor="middle" fill="${T.mute}" font-size="12">generador</text>
+ ${ev===1?`<g opacity="${Math.max(.15,j)}"><path d="M${fx} 98 l-6 14 h11 l-6 14" fill="none" stroke="${T.fault}" stroke-width="3"/><text x="${fx+12}" y="128" fill="${T.fault}" font-size="12" font-weight="600">falla</text></g>`:''}`}
+
+function caps(R,V,S){
+ if(!R.ok||!S){$('cap3').textContent='';return}
+ const{ev,w,d}=S;let a;
+ if(ev===0)a='En el fondo del valle: la bolita está quieta y su energía es cero.';
+ else if(ev===1)a='No hay valle: el terreno baja hacia la derecha y la bolita rueda, ganando velocidad.';
+ else if(!R.noPost&&d>R.dmax&&w>0)a='Pasó la cima: del otro lado el terreno baja y ya nada la frena.';
+ else if(w>.03)a='Sube por la ladera del valle: pierde velocidad porque la red le quita energía.';
+ else if(w<-.03)a='No llegó a la cima: se detuvo y vuelve rodando hacia el valle.';
+ else a='Se detuvo un instante: toda su energía es altura.';
+ $('cap3').textContent=a}
+
+function render(){const R=SIM[V.sc];if(!R)return;const S=R.ok?stateOf(R,V):null;drawMain(R,V,S);drawPe(R,V,S);drawTime(R,V,S);drawRotor(R,V,S);drawBall(R,V,S);drawNet(R,V,S);caps(R,V,S)}
+
+/* ---------- animación ---------- */
+function stop(){if(anim){cancelAnimationFrame(anim.raf);anim=null}updPlay()}
+function run(fn,dur,done,free){stop();if(reduce||dur<=0){fn(1);render();done&&done();return}
+ const t0=performance.now();anim={free:!!free};const tick=n=>{const p=Math.min(1,(n-t0)/dur);fn(p);render();if(p<1){anim.raf=requestAnimationFrame(tick)}else{anim=null;done&&done();updPlay()}};anim.raf=requestAnimationFrame(tick);updPlay()}
+function updPlay(){const b=$('fplay');if(b)b.textContent=anim&&anim.free?'Pausar':'Reproducir'}
+
+/* ---------- navegación del guion ---------- */
+const nav=$('steps');
+STEPS.forEach((s,k)=>{const li=document.createElement('li'),b=document.createElement('button');b.className='st';b.innerHTML=`<b>${k+1}</b>${s.n}`;b.onclick=()=>goStep(k);li.appendChild(b);nav.appendChild(li)});
+function goStep(n){
+ step=Math.max(0,Math.min(STEPS.length-1,n));const s=STEPS[step];stop();
+ [...nav.querySelectorAll('.st')].forEach((b,k)=>{b.classList.toggle('on',k===step);b.classList.toggle('done',k<step);if(k===step){b.setAttribute('aria-current','step');b.scrollIntoView({inline:'nearest',block:'nearest'})}else b.removeAttribute('aria-current')});
+ $('ntitle').textContent=s.t;$('ntext').textContent=s.x;$('nkey').textContent=s.k;
+ $('prev').disabled=step===0;$('next').disabled=step===STEPS.length-1;$('rep').hidden=!!s.free;$('free').hidden=!s.free;
+ if(s.free){V={sc:'free',ev:evOf(0,F.tc),t:0,j:1};SIM.free=sim(F);SIM.free.win=3000;syncFree();render();return}
+ run(p=>{V=Object.assign({sc:s.sc,ev:0,t:0,j:1},s.play(p))},s.dur)}
+$('prev').onclick=()=>goStep(step-1);$('next').onclick=()=>goStep(step+1);$('rep').onclick=()=>goStep(step);
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')goStep(step+1);if(e.key==='ArrowLeft')goStep(step-1)});
+
+/* ---------- modo libre ---------- */
+function freeChanged(){SIM.free=sim(F);SIM.free.win=3000;V.sc='free';V.ev=evOf(V.t,F.tc);V.j=1;syncFree();render()}
+function syncFree(){
+ $('f_tc').value=F.tc;$('o_tc').textContent=F.tc+' ms';$('f_Pm').value=F.Pm;$('o_Pm').textContent=f2(F.Pm)+' p.u.';$('f_H').value=F.H;$('o_H').textContent=f2(F.H,1)+' s';
+ $('f_t').value=Math.round(V.t);$('o_t').textContent=f2(V.t/1000)+' s';
+ const R=SIM.free,v=$('verdict'),tcr=R.ok&&isFinite(R.tcr)?' Tiempo crítico: '+Math.round(R.tcr*1000)+' ms.':'';
+ if(!R.ok){v.className='bad';v.innerHTML='La red no puede entregar esa carga<span>Pm supera la potencia máxima prefalla ('+f2(R.P1)+' p.u.). Baja la carga.</span>'}
+ else if(R.noPost){v.className='bad';v.innerHTML='Inestable: no hay equilibrio después de despejar<span>Con la línea 2 desconectada solo se pueden transmitir '+f2(R.P3)+' p.u., menos que Pm.</span>'}
+ else if(R.stable){v.className='ok';v.innerHTML='Estable<span>A₁ = '+f2(R.A1)+' no supera a A₂ máx. = '+f2(R.A2)+'.'+tcr+'</span>'}
+ else{v.className='bad';v.innerHTML='Pierde el sincronismo<span>A₁ = '+f2(R.A1)+' supera a A₂ máx. = '+f2(R.A2)+'.'+tcr+'</span>'}
+ $('fcrit').disabled=!(R.ok&&isFinite(R.tcr))}
+$('f_tc').oninput=e=>{F.tc=+e.target.value;freeChanged()};
+$('f_Pm').oninput=e=>{F.Pm=+e.target.value;freeChanged()};
+$('f_H').oninput=e=>{F.H=+e.target.value;freeChanged()};
+document.querySelectorAll('input[name=loc]').forEach(r=>r.onchange=e=>{F.a=+e.target.value;freeChanged()});
+$('f_t').oninput=e=>{stop();V.sc='free';V.t=+e.target.value;V.ev=evOf(V.t,F.tc);V.j=1;$('o_t').textContent=f2(V.t/1000)+' s';render()};
+$('freset').onclick=()=>{stop();V.t=0;freeChanged()};
+$('fcrit').onclick=()=>{const R=SIM.free;F.tc=Math.max(0,Math.floor(R.tcr*1000/5)*5);stop();V.t=0;freeChanged()};
+$('fplay').onclick=()=>{if(anim&&anim.free){stop();return}const t0=V.t>=3000?0:V.t;run(p=>{V.sc='free';V.t=t0+(3000-t0)*p;V.ev=evOf(V.t,F.tc);V.j=1;$('f_t').value=Math.round(V.t);$('o_t').textContent=f2(V.t/1000)+' s'},(3000-t0)/.35,null,true)};
+
+addEventListener('resize',render);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);
+goStep(0);
+</script></body></html>
